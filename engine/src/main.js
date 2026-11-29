@@ -29,7 +29,7 @@ const cam = new THREE.PerspectiveCamera(50, W / H, .1, 400);
 const ctx = { THREE, scene, cam, renderer, W, H, words: words.words, env, fps: story.FPS || 30 };
 await story.setup(ctx);
 // story.RAW: plain three.js render (no ink / grade pass) for non-egg-head looks
-const post = story.RAW ? { render: (sc, c) => { renderer.shadowMap.needsUpdate = true; renderer.render(sc, c); } } : new Post(renderer, W, H);
+const post = story.makePost ? await story.makePost(ctx) : story.RAW ? { render: (sc, c) => { renderer.shadowMap.needsUpdate = true; renderer.render(sc, c); } } : new Post(renderer, W, H);
 
 function one(t) {
   const look = story.frame(t, ctx) || {};

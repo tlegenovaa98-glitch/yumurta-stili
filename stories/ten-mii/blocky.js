@@ -2,13 +2,14 @@
 // Units: the figure is built in "blocks" (legs 2, torso 2, head ~1.2) and scaled so a kid is ~1.3 m tall.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { T } from './tex.js';
 
 const geoCache = {};
 const rbox = (w, h, d, r = .08) => {
   const k = [w, h, d, r].join();
   return geoCache[k] ||= new RoundedBoxGeometry(w, h, d, 3, r);
 };
-const plastic = (color, map) => new THREE.MeshStandardMaterial({ color, map: map || null, roughness: .5, metalness: 0, envMapIntensity: .55 });
+const plastic = (color, map) => new THREE.MeshStandardMaterial({ color, map: map || null, roughness: .62, metalness: 0, envMapIntensity: .35 });
 
 export function canvasTex(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -90,30 +91,30 @@ function addHair(head, style, color) {
 export function makeAvatar(o) {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const skinM = plastic(o.skin || '#f1c27d');
-  const shirtTex = canvasTex(256, 256, (g, w, h) => (PATTERN[o.shirtPattern || 'plain'])(g, w, h, o.shirt, o.shirt2));
+  const shirtTex = T.fabric((g, w, h) => (PATTERN[o.shirtPattern || 'plain'])(g, w, h, o.shirt, o.shirt2), [o.shirtPattern, o.shirt, o.shirt2].join());
   const shirtM = plastic('#ffffff', shirtTex);
   const sleeveM = o.shortSleeves ? skinM : shirtM;
-  const pantsM = o.pantsPattern ? plastic('#ffffff', canvasTex(256, 256, (g, w, h) => PATTERN[o.pantsPattern](g, w, h, o.pants, o.shirt2))) : plastic(o.pants);
+  const pantsM = o.pantsPattern ? plastic('#ffffff', T.fabric((g, w, h) => PATTERN[o.pantsPattern](g, w, h, o.pants, o.shirt2), 'p' + o.pantsPattern + o.pants)) : plastic('#ffffff', T.fabric((g, w, h) => PATTERN.plain(g, w, h, o.pants), 'p' + o.pants));
   const shoeM = plastic(o.shoes || '#2b2b33');
   const mesh = (geo, m, parent, x, y, z) => { const b = new THREE.Mesh(geo, m); b.position.set(x, y, z); b.castShadow = true; b.receiveShadow = true; parent.add(b); return b; };
 
   // legs (pivot at hip, y = 2)
   const legs = [-1, 1].map(s => {
     const p = new THREE.Group(); p.position.set(s * .5, 2, 0); body.add(p);
-    mesh(rbox(.98, 1.7, .98, .1), pantsM, p, 0, -.85, 0);
-    mesh(rbox(.98, .32, 1.05, .1), shoeM, p, 0, -1.84, .03);
+    mesh(rbox(.99, 1.7, .99, .02), pantsM, p, 0, -.85, 0);
+    mesh(rbox(.99, .3, 1.02, .03), shoeM, p, 0, -1.84, .03);
     return p;
   });
-  mesh(rbox(2, 2, 1, .12), shirtM, body, 0, 3, 0);                                   // torso
+  mesh(rbox(2, 2, 1, .025), shirtM, body, 0, 3, 0);                                   // torso
   const arms = [-1, 1].map(s => {
     const p = new THREE.Group(); p.position.set(s * 1.5, 3.85, 0); body.add(p);
-    mesh(rbox(.96, 1.35, .96, .1), shirtM, p, 0, -.55, 0);
-    mesh(rbox(.94, .7, .94, .12), o.shortSleeves ? skinM : skinM, p, 0, -1.55, 0);  // hand
+    mesh(rbox(.98, 1.35, .98, .02), shirtM, p, 0, -.55, 0);
+    mesh(rbox(.97, .68, .97, .02), o.shortSleeves ? skinM : skinM, p, 0, -1.55, 0);  // hand
     if (!o.shortSleeves) { /* sleeve covers the upper part */ }
     return p;
   });
   const head = new THREE.Group(); head.position.set(0, 4.66, 0); body.add(head);
-  mesh(rbox(1.2, 1.16, 1.16, .32), skinM, head, 0, 0, 0);
+  mesh(rbox(1.22, 1.18, 1.18, .26), skinM, head, 0, 0, 0);
   mesh(new THREE.CylinderGeometry(.3, .3, .2, 16), skinM, head, 0, -.62, 0);          // neck
   const faceCan = document.createElement('canvas'); faceCan.width = 256; faceCan.height = 256;
   const faceTex = new THREE.CanvasTexture(faceCan); faceTex.colorSpace = THREE.SRGBColorSpace; faceTex.anisotropy = 8;
