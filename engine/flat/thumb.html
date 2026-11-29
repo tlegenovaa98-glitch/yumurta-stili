@@ -7,7 +7,7 @@ const ctx = document.getElementById('out').getContext('2d');
 const g = { ctx, lang: 'en', mouth: () => 0, markIn: () => null };
 window.render = () => {
   S.exterior(g, .1, { storm: true, beam: 'on' });
-  S.C.stepanych.draw(ctx, 560, 3150, 280, { look: 0, expr: 'scared', sweat: true }, S.LIGHT.warmR);
+  S.C.stepanych.draw(ctx, 540, 2500, 190, { look: 0, expr: 'scared', sweat: true }, S.LIGHT.warmR);
   const v = ctx.createLinearGradient(0, 0, 0, 700); v.addColorStop(0, 'rgba(6,8,18,.85)'); v.addColorStop(1, 'rgba(6,8,18,0)');
   ctx.fillStyle = v; ctx.fillRect(0, 0, 1080, 700);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
