@@ -45,6 +45,11 @@ export const T = {
       for (let k = 0; k < 40; k++) { g.strokeStyle = `rgba(0,0,0,${.04 + rnd() * .06})`; g.lineWidth = 1; const x = i * pw + rnd() * pw; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 4, h * .3, x - 4, h * .6, x + 2, h); g.stroke(); }
       g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(i * pw, 0, 3, h); }
     for (let i = 0; i < n; i++) { const y = rnd() * h; g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(i * pw, y, pw, 3); } }, rx, ry),
+  // foliage: soft lumpy leaf clusters (smooth puffy pines / trimmed bushes of the reference)
+  leaves: (rx, ry, base = '#3a6b3a') => make('leaves' + base, 512, 512, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) { const x = rnd() * w, y = rnd() * h, r = 6 + rnd() * 16; const gr = g.createRadialGradient(x, y - r * .3, 0, x, y, r);
+      gr.addColorStop(0, `rgba(170,210,120,${.10 + rnd() * .12})`); gr.addColorStop(.7, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,20,0,.12)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    speckle(g, w, h, 8000, .1, 2); }, rx, ry),
   // fabric: flat colour with weave grain, slightly darker toward the seams
   fabric: (draw, key) => make('fab' + key, 256, 256, (g, w, h) => { draw(g, w, h); speckle(g, w, h, 5000, .07, 1);
     const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,.05)'); gr.addColorStop(1, 'rgba(0,0,0,.12)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }),

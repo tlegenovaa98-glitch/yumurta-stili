@@ -16,10 +16,15 @@ export const RAW = true;
 export const makePost = ctx => makeLook(ctx);
 
 const SPEED = 1.05, STEP = 1.55;       // m/s, walk cycles per second
-const KIDS = [
-  { x: 4.6, z0: -1.9, fut: 'doctor', o: { skin: '#f3c99d', shirt: '#3aa0d8', shirtPattern: 'hoodie', pants: '#2c3550', shoes: '#f2f2f2', hair: '#e07a2e', hairStyle: 'bob', expr: 'happy', height: 1.22 } },
-  { x: 5.85, z0: -1.2, fut: 'chef', o: { skin: '#e8b98a', shirt: '#f2d64b', shirtPattern: 'stripes', shirt2: '#22222a', pants: '#3a3f4a', shoes: '#c43b3b', hair: '#d43c3c', hairStyle: 'cap', expr: 'smile', height: 1.28 } },
-  { x: 7.05, z0: -2.2, fut: 'astronaut', o: { skin: '#c98d5e', shirt: '#7c4fc4', shirtPattern: 'plain', pants: '#2f2f38', shoes: '#ffffff', hair: '#2a2024', hairStyle: 'messy', expr: 'happy', height: 1.18 } },
+export const KIDS = [
+  { x: 5.65, z0: -1.6, fut: 'doctor', o: { skin: '#f6ede2', hair: '#6a3f22', hairStyle: 'long', expr: 'joy', height: 1.45,
+      shirt: { fab: 'knit', a: '#e892b6', collar: '#ffffff', hem: '#d97fa4', cuff: '#d97fa4', pocket: 'rgba(0,0,0,.3)' },
+      pants: { fab: 'plain', a: '#c8a77a', shoes: '#7a4a2a', laces: '#e8d7b8' } } },
+  { x: 6.6, z0: -1.0, fut: 'chef', o: { skin: '#c9874d', hair: '#f4d63a', hairStyle: 'messy', expr: 'happy', height: 1.5,
+      shirt: { fab: 'stripes', a: '#f5d21c', b: '#141418', n: 6 }, pants: { fab: 'plain', a: '#18181d', shoes: '#0b0b0e' } } },
+  { x: 7.5, z0: -2.0, fut: 'astronaut', o: { skin: '#f1e6da', hair: '#6b3d1f', hairStyle: 'bowl', expr: 'smile', height: 1.45,
+      shirt: { fab: 'plaid', a: '#c8242a', open: '#b9c3cc', pocket: 'rgba(0,0,0,.55)', placket: true, fray: true, holes: ['torso'] },
+      pants: { fab: 'jeans', a: '#3a5b92', shoes: '#5a3a22', holes: true, patch: '#2d466f', fray: true } } },
 ];
 let kids, cam1, sunDir;
 
@@ -30,26 +35,26 @@ export async function setup(ctx) {
   renderer.shadowMap.autoUpdate = true;
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
-  scene.fog = new THREE.Fog('#c9d6e2', 60, 170);
+  scene.fog = new THREE.Fog('#c3d8ec', 60, 190);
+  scene.background = new THREE.Color('#9fc4ea');
 
   buildStreet(scene);
   const { sun } = addLights(scene, renderer);
   sunDir = new THREE.Vector3(1.6, 5.2, -10).normalize();          // sun behind the kids: long shadows toward the camera
-  sun.position.copy(new THREE.Vector3(5.5, 0, 2).addScaledVector(sunDir, 40)); sun.target.position.set(5.5, 0, 2);
+  sun.position.copy(new THREE.Vector3(6.5, 0, 2).addScaledVector(sunDir, 40)); sun.target.position.set(6.5, 0, 2);
   const shadowAng = Math.atan2(sunDir.x, sunDir.z);               // shadow direction = -sunDir (horizontal)
 
   kids = KIDS.map((k, i) => {
     const a = makeAvatar(k.o); scene.add(a.root);
     a.root.traverse(m => { if (m.isMesh) m.castShadow = false; });   // their real shadow is replaced by the future one
-    const len = 1.85 / Math.tan(Math.asin(sunDir.y)) * 1.0;
+    const len = 1.9 / Math.tan(Math.asin(sunDir.y));
     const sh = futureShadow(k.fut, len); sh.rotation.y = shadowAng; scene.add(sh);
     return { ...k, a, sh, ph: i * .31 };
   });
 
   cam1 = new CamPath([
-    { t: 0, pos: [5.6, 5.6, 4.1], look: [5.8, 0, .2], fov: 46, drift: .1, creep: .3 },
-    { t: 1.99, pos: [5.6, 5.4, 6.0], look: [5.8, 0, 2.2], fov: 44, move: 'glide', dur: 1.99 },
-    { t: 2.0, pos: [2.9, 1.35, 10.6], look: [6.1, 1.0, 1.6], fov: 43, move: 'cut', drift: -.18, creep: .22 },
+    { t: 0, pos: [-.6, 3.0, -8.5], look: [8.2, 1.2, 1.2], fov: 46, drift: .3, creep: .2 },
+    { t: 2.0, pos: [3.6, 1.35, 11.2], look: [6.7, 1.1, 1.6], fov: 42, move: 'cut', drift: -.18, creep: .22 },
   ], { fps: FPS });
 }
 
@@ -59,7 +64,7 @@ export function frame(t, ctx) {
     k.a.root.position.set(k.x, 0, z); k.a.walk(ph, .5);
     k.sh.position.set(k.x, .125, z + .1); k.sh.draw(ph);
     // in the reveal shot the kids look proud of their shadows
-    k.a.head.rotation.x = t > 2.6 ? .1 : 0;
+    
   }
   cam1.apply(ctx.cam, t);
   return { blur: 0 };

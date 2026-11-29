@@ -9,7 +9,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 const Grade = {
-  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, sat: { value: .9 }, contrast: { value: 1.12 }, vig: { value: .3 }, grain: { value: .022 },
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, sat: { value: 1.0 }, contrast: { value: 1.12 }, vig: { value: .3 }, grain: { value: .022 },
     coolShadows: { value: new THREE.Vector3(-.012, .0, .03) }, warmHigh: { value: new THREE.Vector3(.02, .01, -.015) } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `
