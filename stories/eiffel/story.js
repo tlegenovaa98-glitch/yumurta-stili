@@ -113,11 +113,11 @@ function buildNews(scene) {
   const paper = canvasTex(1400, 1000, (c, w, h) => {
     c.fillStyle = D('#efe8d6'); c.fillRect(0, 0, w, h); c.fillStyle = D('#2a1a2c'); c.textAlign = 'center';
     c.font = '900 92px "CapFont", sans-serif'; c.fillText('ПАРИЖСКИЙ ВЕСТНИК', w / 2, 110); c.fillRect(40, 140, w - 80, 8); c.font = '700 34px sans-serif'; c.fillText('1925', w / 2, 190);
-    c.fillStyle = D('#c8202a'); c.font = '900 84px "CapFont", sans-serif'; c.fillText('БАШНЯ РЖАВЕЕТ!', w / 2 + 180, 300);
-    c.fillStyle = D('#2a1a2c'); c.font = '900 52px "CapFont", sans-serif'; c.fillText('РЕМОНТ ОБОЙДЁТСЯ', w / 2 + 180, 390); c.fillText('В МИЛЛИОНЫ', w / 2 + 180, 450);
+    c.fillStyle = D('#c8202a'); c.font = '900 70px "CapFont", sans-serif'; c.fillText('БАШНЯ РЖАВЕЕТ!', w / 2 + 150, 300);
+    c.fillStyle = D('#2a1a2c'); c.font = '900 46px "CapFont", sans-serif'; c.fillText('РЕМОНТ ОБОЙДЁТСЯ', w / 2 + 150, 390); c.fillText('В МИЛЛИОНЫ', w / 2 + 150, 450);
     c.strokeStyle = D('#8a5a3a'); c.lineWidth = 10; c.beginPath(); c.moveTo(120, 760); c.quadraticCurveTo(250, 500, 260, 250); c.quadraticCurveTo(270, 500, 400, 760); c.moveTo(165, 640); c.lineTo(355, 640); c.moveTo(210, 480); c.lineTo(310, 480); c.stroke();
     c.fillStyle = D('#b8a68a'); for (let k = 0; k < 9; k++) { c.fillRect(520, 520 + k * 48, 360, 16); c.fillRect(920, 520 + k * 48, 400, 16); }
-    c.strokeStyle = D('#c8202a'); c.lineWidth = 12; c.beginPath(); c.ellipse(w / 2 + 180, 285, 360, 80, 0, 0, 6.29); c.stroke();
+    c.strokeStyle = D('#c8202a'); c.lineWidth = 12; c.beginPath(); c.ellipse(w / 2 + 150, 285, 330, 75, 0, 0, 6.29); c.stroke();
   });
   const np = new THREE.Mesh(new THREE.PlaneGeometry(1.12, .8), new THREE.MeshLambertMaterial({ map: paper })); np.rotation.x = -Math.PI / 2; np.rotation.z = .08; np.position.set(0, .785, 0); g.add(np);
   const cup = Cy(g, .05, .04, .08, .48, .82, .22, flat('#f4f0ea')); const cof = new THREE.Mesh(new THREE.CircleGeometry(.045, 16), flat('#5a3020')); cof.rotation.x = -Math.PI / 2; cof.position.set(.48, .861, .22); g.add(cof);

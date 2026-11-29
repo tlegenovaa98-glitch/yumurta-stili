@@ -1,0 +1,910 @@
+{
+ "words": [
+  {
+   "word": "This",
+   "start": 0.0,
+   "end": 0.221
+  },
+  {
+   "word": "doctor",
+   "start": 0.279,
+   "end": 0.604
+  },
+  {
+   "word": "was",
+   "start": 0.662,
+   "end": 0.778
+  },
+  {
+   "word": "fired",
+   "start": 0.848,
+   "end": 1.161
+  },
+  {
+   "word": "for",
+   "start": 1.196,
+   "end": 1.312
+  },
+  {
+   "word": "making",
+   "start": 1.37,
+   "end": 1.625
+  },
+  {
+   "word": "his",
+   "start": 1.672,
+   "end": 1.765
+  },
+  {
+   "word": "colleagues",
+   "start": 1.823,
+   "end": 2.194
+  },
+  {
+   "word": "wash",
+   "start": 2.241,
+   "end": 2.45
+  },
+  {
+   "word": "their",
+   "start": 2.496,
+   "end": 2.659
+  },
+  {
+   "word": "hands.",
+   "start": 2.705,
+   "end": 3.216
+  },
+  {
+   "word": "Vienna,",
+   "start": 3.878,
+   "end": 4.458
+  },
+  {
+   "word": "1847.",
+   "start": 4.574,
+   "end": 5.77
+  },
+  {
+   "word": "The",
+   "start": 6.827,
+   "end": 6.943
+  },
+  {
+   "word": "maternity",
+   "start": 7.001,
+   "end": 7.512
+  },
+  {
+   "word": "hospital",
+   "start": 7.57,
+   "end": 8.022
+  },
+  {
+   "word": "had",
+   "start": 8.092,
+   "end": 8.231
+  },
+  {
+   "word": "two",
+   "start": 8.278,
+   "end": 8.452
+  },
+  {
+   "word": "wards:",
+   "start": 8.522,
+   "end": 9.102
+  },
+  {
+   "word": "in",
+   "start": 9.265,
+   "end": 9.404
+  },
+  {
+   "word": "one,",
+   "start": 9.497,
+   "end": 9.834
+  },
+  {
+   "word": "doctors",
+   "start": 10.031,
+   "end": 10.403
+  },
+  {
+   "word": "delivered",
+   "start": 10.449,
+   "end": 10.809
+  },
+  {
+   "word": "the",
+   "start": 10.832,
+   "end": 10.902
+  },
+  {
+   "word": "babies;",
+   "start": 10.948,
+   "end": 11.517
+  },
+  {
+   "word": "in",
+   "start": 11.633,
+   "end": 11.773
+  },
+  {
+   "word": "the",
+   "start": 11.819,
+   "end": 11.889
+  },
+  {
+   "word": "other,",
+   "start": 11.947,
+   "end": 12.318
+  },
+  {
+   "word": "midwives.",
+   "start": 12.481,
+   "end": 13.235
+  },
+  {
+   "word": "And",
+   "start": 13.816,
+   "end": 13.978
+  },
+  {
+   "word": "in",
+   "start": 14.036,
+   "end": 14.095
+  },
+  {
+   "word": "the",
+   "start": 14.141,
+   "end": 14.211
+  },
+  {
+   "word": "doctors'",
+   "start": 14.257,
+   "end": 14.64
+  },
+  {
+   "word": "ward,",
+   "start": 14.675,
+   "end": 15.081
+  },
+  {
+   "word": "mothers",
+   "start": 15.278,
+   "end": 15.592
+  },
+  {
+   "word": "died",
+   "start": 15.65,
+   "end": 15.917
+  },
+  {
+   "word": "far",
+   "start": 15.975,
+   "end": 16.149
+  },
+  {
+   "word": "more",
+   "start": 16.219,
+   "end": 16.381
+  },
+  {
+   "word": "often.",
+   "start": 16.428,
+   "end": 16.927
+  },
+  {
+   "word": "Women",
+   "start": 17.705,
+   "end": 18.03
+  },
+  {
+   "word": "begged",
+   "start": 18.099,
+   "end": 18.343
+  },
+  {
+   "word": "on",
+   "start": 18.378,
+   "end": 18.448
+  },
+  {
+   "word": "their",
+   "start": 18.483,
+   "end": 18.622
+  },
+  {
+   "word": "knees",
+   "start": 18.657,
+   "end": 18.901
+  },
+  {
+   "word": "not",
+   "start": 18.97,
+   "end": 19.11
+  },
+  {
+   "word": "to",
+   "start": 19.144,
+   "end": 19.202
+  },
+  {
+   "word": "be",
+   "start": 19.26,
+   "end": 19.342
+  },
+  {
+   "word": "sent",
+   "start": 19.377,
+   "end": 19.586
+  },
+  {
+   "word": "to",
+   "start": 19.62,
+   "end": 19.678
+  },
+  {
+   "word": "the",
+   "start": 19.736,
+   "end": 19.806
+  },
+  {
+   "word": "doctors.",
+   "start": 19.853,
+   "end": 20.514
+  },
+  {
+   "word": "A",
+   "start": 21.176,
+   "end": 21.257
+  },
+  {
+   "word": "young",
+   "start": 21.35,
+   "end": 21.524
+  },
+  {
+   "word": "doctor,",
+   "start": 21.594,
+   "end": 22.151
+  },
+  {
+   "word": "Ignaz",
+   "start": 22.314,
+   "end": 22.836
+  },
+  {
+   "word": "Semmelweis,",
+   "start": 23.034,
+   "end": 23.904
+  },
+  {
+   "word": "hunted",
+   "start": 23.974,
+   "end": 24.288
+  },
+  {
+   "word": "for",
+   "start": 24.322,
+   "end": 24.427
+  },
+  {
+   "word": "the",
+   "start": 24.462,
+   "end": 24.531
+  },
+  {
+   "word": "cause.",
+   "start": 24.578,
+   "end": 25.054
+  },
+  {
+   "word": "The",
+   "start": 25.541,
+   "end": 25.692
+  },
+  {
+   "word": "air?",
+   "start": 25.762,
+   "end": 26.168
+  },
+  {
+   "word": "The",
+   "start": 26.401,
+   "end": 26.517
+  },
+  {
+   "word": "crowding?",
+   "start": 26.563,
+   "end": 27.167
+  },
+  {
+   "word": "Nothing",
+   "start": 27.829,
+   "end": 28.13
+  },
+  {
+   "word": "fit.",
+   "start": 28.2,
+   "end": 28.641
+  },
+  {
+   "word": "Then",
+   "start": 29.419,
+   "end": 29.617
+  },
+  {
+   "word": "his",
+   "start": 29.663,
+   "end": 29.767
+  },
+  {
+   "word": "friend",
+   "start": 29.826,
+   "end": 30.058
+  },
+  {
+   "word": "cut",
+   "start": 30.127,
+   "end": 30.302
+  },
+  {
+   "word": "his",
+   "start": 30.336,
+   "end": 30.429
+  },
+  {
+   "word": "finger",
+   "start": 30.487,
+   "end": 30.778
+  },
+  {
+   "word": "during",
+   "start": 30.836,
+   "end": 31.091
+  },
+  {
+   "word": "an",
+   "start": 31.137,
+   "end": 31.196
+  },
+  {
+   "word": "autopsy,",
+   "start": 31.242,
+   "end": 31.985
+  },
+  {
+   "word": "and",
+   "start": 32.252,
+   "end": 32.403
+  },
+  {
+   "word": "a",
+   "start": 32.45,
+   "end": 32.473
+  },
+  {
+   "word": "few",
+   "start": 32.531,
+   "end": 32.67
+  },
+  {
+   "word": "days",
+   "start": 32.717,
+   "end": 32.891
+  },
+  {
+   "word": "later",
+   "start": 32.949,
+   "end": 33.204
+  },
+  {
+   "word": "he",
+   "start": 33.274,
+   "end": 33.332
+  },
+  {
+   "word": "was",
+   "start": 33.39,
+   "end": 33.506
+  },
+  {
+   "word": "dead.",
+   "start": 33.576,
+   "end": 33.959
+  },
+  {
+   "word": "With",
+   "start": 34.737,
+   "end": 34.923
+  },
+  {
+   "word": "the",
+   "start": 34.957,
+   "end": 35.027
+  },
+  {
+   "word": "same",
+   "start": 35.074,
+   "end": 35.306
+  },
+  {
+   "word": "symptoms",
+   "start": 35.341,
+   "end": 35.77
+  },
+  {
+   "word": "as",
+   "start": 35.805,
+   "end": 35.898
+  },
+  {
+   "word": "the",
+   "start": 35.956,
+   "end": 36.026
+  },
+  {
+   "word": "mothers.",
+   "start": 36.072,
+   "end": 36.618
+  },
+  {
+   "word": "You",
+   "start": 37.279,
+   "end": 37.396
+  },
+  {
+   "word": "see,",
+   "start": 37.454,
+   "end": 37.616
+  },
+  {
+   "word": "the",
+   "start": 37.639,
+   "end": 37.709
+  },
+  {
+   "word": "doctors",
+   "start": 37.755,
+   "end": 38.069
+  },
+  {
+   "word": "started",
+   "start": 38.092,
+   "end": 38.429
+  },
+  {
+   "word": "their",
+   "start": 38.452,
+   "end": 38.58
+  },
+  {
+   "word": "mornings",
+   "start": 38.626,
+   "end": 38.975
+  },
+  {
+   "word": "in",
+   "start": 39.021,
+   "end": 39.091
+  },
+  {
+   "word": "the",
+   "start": 39.125,
+   "end": 39.195
+  },
+  {
+   "word": "autopsy",
+   "start": 39.242,
+   "end": 39.683
+  },
+  {
+   "word": "room.",
+   "start": 39.741,
+   "end": 40.124
+  },
+  {
+   "word": "Then,",
+   "start": 40.704,
+   "end": 40.913
+  },
+  {
+   "word": "without",
+   "start": 40.937,
+   "end": 41.215
+  },
+  {
+   "word": "washing",
+   "start": 41.262,
+   "end": 41.552
+  },
+  {
+   "word": "their",
+   "start": 41.598,
+   "end": 41.749
+  },
+  {
+   "word": "hands,",
+   "start": 41.784,
+   "end": 42.074
+  },
+  {
+   "word": "they",
+   "start": 42.098,
+   "end": 42.225
+  },
+  {
+   "word": "went",
+   "start": 42.26,
+   "end": 42.411
+  },
+  {
+   "word": "straight",
+   "start": 42.457,
+   "end": 42.736
+  },
+  {
+   "word": "to",
+   "start": 42.759,
+   "end": 42.817
+  },
+  {
+   "word": "deliver",
+   "start": 42.875,
+   "end": 43.177
+  },
+  {
+   "word": "babies.",
+   "start": 43.235,
+   "end": 43.827
+  },
+  {
+   "word": "It's",
+   "start": 44.408,
+   "end": 44.617
+  },
+  {
+   "word": "like",
+   "start": 44.663,
+   "end": 44.837
+  },
+  {
+   "word": "slicing",
+   "start": 44.872,
+   "end": 45.325
+  },
+  {
+   "word": "bread",
+   "start": 45.395,
+   "end": 45.615
+  },
+  {
+   "word": "with",
+   "start": 45.662,
+   "end": 45.801
+  },
+  {
+   "word": "the",
+   "start": 45.836,
+   "end": 45.906
+  },
+  {
+   "word": "knife",
+   "start": 45.952,
+   "end": 46.173
+  },
+  {
+   "word": "you",
+   "start": 46.207,
+   "end": 46.289
+  },
+  {
+   "word": "just",
+   "start": 46.358,
+   "end": 46.532
+  },
+  {
+   "word": "used",
+   "start": 46.602,
+   "end": 46.8
+  },
+  {
+   "word": "on",
+   "start": 46.846,
+   "end": 46.916
+  },
+  {
+   "word": "raw",
+   "start": 46.985,
+   "end": 47.136
+  },
+  {
+   "word": "chicken.",
+   "start": 47.194,
+   "end": 47.728
+  },
+  {
+   "word": "Semmelweis",
+   "start": 48.506,
+   "end": 49.087
+  },
+  {
+   "word": "put",
+   "start": 49.145,
+   "end": 49.296
+  },
+  {
+   "word": "a",
+   "start": 49.33,
+   "end": 49.354
+  },
+  {
+   "word": "basin",
+   "start": 49.412,
+   "end": 49.714
+  },
+  {
+   "word": "of",
+   "start": 49.76,
+   "end": 49.818
+  },
+  {
+   "word": "chlorine",
+   "start": 49.888,
+   "end": 50.282
+  },
+  {
+   "word": "at",
+   "start": 50.306,
+   "end": 50.387
+  },
+  {
+   "word": "the",
+   "start": 50.433,
+   "end": 50.503
+  },
+  {
+   "word": "entrance.",
+   "start": 50.561,
+   "end": 51.118
+  },
+  {
+   "word": "And",
+   "start": 51.536,
+   "end": 51.687
+  },
+  {
+   "word": "the",
+   "start": 51.734,
+   "end": 51.803
+  },
+  {
+   "word": "deaths",
+   "start": 51.85,
+   "end": 52.117
+  },
+  {
+   "word": "dropped",
+   "start": 52.175,
+   "end": 52.454
+  },
+  {
+   "word": "dramatically.",
+   "start": 52.477,
+   "end": 53.313
+  },
+  {
+   "word": "But",
+   "start": 53.974,
+   "end": 54.137
+  },
+  {
+   "word": "his",
+   "start": 54.172,
+   "end": 54.265
+  },
+  {
+   "word": "colleagues",
+   "start": 54.323,
+   "end": 54.706
+  },
+  {
+   "word": "were",
+   "start": 54.741,
+   "end": 54.892
+  },
+  {
+   "word": "furious:",
+   "start": 54.938,
+   "end": 55.635
+  },
+  {
+   "word": "\"A",
+   "start": 55.948,
+   "end": 56.122
+  },
+  {
+   "word": "gentleman's",
+   "start": 56.204,
+   "end": 56.738
+  },
+  {
+   "word": "hands",
+   "start": 56.772,
+   "end": 57.063
+  },
+  {
+   "word": "are",
+   "start": 57.098,
+   "end": 57.214
+  },
+  {
+   "word": "always",
+   "start": 57.248,
+   "end": 57.539
+  },
+  {
+   "word": "clean!\"",
+   "start": 57.597,
+   "end": 58.142
+  },
+  {
+   "word": "They",
+   "start": 58.63,
+   "end": 58.804
+  },
+  {
+   "word": "mocked",
+   "start": 58.862,
+   "end": 59.14
+  },
+  {
+   "word": "him",
+   "start": 59.187,
+   "end": 59.303
+  },
+  {
+   "word": "and",
+   "start": 59.361,
+   "end": 59.442
+  },
+  {
+   "word": "drove",
+   "start": 59.489,
+   "end": 59.744
+  },
+  {
+   "word": "him",
+   "start": 59.779,
+   "end": 59.872
+  },
+  {
+   "word": "out",
+   "start": 59.918,
+   "end": 60.046
+  },
+  {
+   "word": "of",
+   "start": 60.081,
+   "end": 60.139
+  },
+  {
+   "word": "Vienna.",
+   "start": 60.185,
+   "end": 60.685
+  },
+  {
+   "word": "Years",
+   "start": 60.917,
+   "end": 61.184
+  },
+  {
+   "word": "later,",
+   "start": 61.253,
+   "end": 61.544
+  },
+  {
+   "word": "Pasteur",
+   "start": 61.579,
+   "end": 61.973
+  },
+  {
+   "word": "would",
+   "start": 62.02,
+   "end": 62.171
+  },
+  {
+   "word": "prove",
+   "start": 62.205,
+   "end": 62.426
+  },
+  {
+   "word": "him",
+   "start": 62.449,
+   "end": 62.542
+  },
+  {
+   "word": "right.",
+   "start": 62.6,
+   "end": 62.925
+  },
+  {
+   "word": "So",
+   "start": 63.343,
+   "end": 63.494
+  },
+  {
+   "word": "next",
+   "start": 63.564,
+   "end": 63.75
+  },
+  {
+   "word": "time",
+   "start": 63.784,
+   "end": 63.982
+  },
+  {
+   "word": "you",
+   "start": 64.017,
+   "end": 64.098
+  },
+  {
+   "word": "wash",
+   "start": 64.156,
+   "end": 64.342
+  },
+  {
+   "word": "your",
+   "start": 64.388,
+   "end": 64.504
+  },
+  {
+   "word": "hands,",
+   "start": 64.551,
+   "end": 64.818
+  },
+  {
+   "word": "remember",
+   "start": 64.864,
+   "end": 65.189
+  },
+  {
+   "word": "the",
+   "start": 65.247,
+   "end": 65.317
+  },
+  {
+   "word": "doctor",
+   "start": 65.363,
+   "end": 65.677
+  },
+  {
+   "word": "who",
+   "start": 65.723,
+   "end": 65.828
+  },
+  {
+   "word": "was",
+   "start": 65.874,
+   "end": 65.99
+  },
+  {
+   "word": "fired",
+   "start": 66.048,
+   "end": 66.373
+  },
+  {
+   "word": "for",
+   "start": 66.42,
+   "end": 66.582
+  },
+  {
+   "word": "it.",
+   "start": 66.641,
+   "end": 67.012
+  }
+ ],
+ "duration": 67.012
+}
