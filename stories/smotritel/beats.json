@@ -16,6 +16,11 @@
    "shot": "Лестница"
   },
   {
+   "ru": "Сто двенадцать ступеней. Тридцать лет. Ни одного пропущенного вечера.",
+   "en": "A hundred and twelve steps. Thirty years. Not one missed evening.",
+   "shot": "Лестница, фонарь"
+  },
+  {
    "ru": "Хотя корабли здесь не ходят с девяносто четвёртого года.",
    "en": "Even though no ship has passed here since nineteen ninety-four.",
    "shot": "Пустое море, буй"
@@ -36,6 +41,11 @@
    "shot": "Кухня"
   },
   {
+   "ru": "Марина заметила: на столе стояли две кружки. Хотя жил он один.",
+   "en": "Marina noticed two mugs on his table. Though he lived alone.",
+   "shot": "Две кружки"
+  },
+  {
    "ru": "В ту ночь начался шторм.",
    "en": "That night, a storm rolled in.",
    "shot": "Маяк, молния"
@@ -51,6 +61,11 @@
    "shot": "Лампа гаснет"
   },
   {
+   "ru": "Степаныч схватил фонарь и бросился наверх. Марина — за ним.",
+   "en": "Stepanych grabbed a lantern and rushed upstairs. Marina followed.",
+   "shot": "Бег по лестнице"
+  },
+  {
    "ru": "Марина нашла провод. Его не порвало ветром. Его перерезали.",
    "en": "Marina found the cable. The wind hadn't torn it. Someone had cut it.",
    "shot": "Перерезанный провод"
@@ -59,6 +74,11 @@
    "ru": "И тут ожило старое радио.",
    "en": "And then the old radio came alive.",
    "shot": "Радио"
+  },
+  {
+   "ru": "Радио, которое молчало с девяносто четвёртого года.",
+   "en": "A radio that had been silent since nineteen ninety-four.",
+   "shot": "Радио крупно"
   },
   {
    "ru": "Хриплый голос сказал: «Смотритель. Мы тебя видим. Не зажигай огонь».",
@@ -93,8 +113,13 @@
    "shot": "Степаныч крупно"
   },
   {
-   "ru": "Утром Марина пошла к сержанту Лаптеву. Единственному полицейскому на острове.",
-   "en": "In the morning, Marina went to Sergeant Laptev. The only policeman on the island.",
+   "ru": "Лодка исчезла за скалами. А утром на берег выбросило пустой ящик без маркировки.",
+   "en": "The boat vanished behind the rocks. In the morning, an empty unmarked crate washed ashore.",
+   "shot": "Ящик на берегу"
+  },
+  {
+   "ru": "Днём Марина пошла к сержанту Лаптеву. Единственному полицейскому на острове.",
+   "en": "Later that day, Marina went to Sergeant Laptev. The only policeman on the island.",
    "shot": "Участок"
   },
   {
@@ -113,8 +138,13 @@
    "shot": "Марина"
   },
   {
-   "ru": "Вечером Баба Зина из лавки сунула ей старую газету.",
-   "en": "That evening, Granny Zina from the shop slipped her an old newspaper.",
+   "ru": "Вечером она увидела: сержант сунул нож в карман и кому-то позвонил.",
+   "en": "That evening, she saw the sergeant pocket the knife and make a call.",
+   "shot": "Сержант звонит"
+  },
+  {
+   "ru": "А Баба Зина из лавки сунула ей старую газету.",
+   "en": "And Granny Zina from the shop slipped her an old newspaper.",
    "shot": "Лавка"
   },
   {
@@ -126,6 +156,16 @@
    "ru": "В ту ночь маяк тоже не горел.",
    "en": "That night, the lighthouse was dark too.",
    "shot": "Маяк тёмный"
+  },
+  {
+   "ru": "Под фотографией кто-то дописал от руки: «Он не утонул».",
+   "en": "Under the photo, someone had written by hand: \"He didn't drown.\"",
+   "shot": "Надпись"
+  },
+  {
+   "ru": "Баба Зина шепнула: «Спроси старика, зачем он ставит две кружки».",
+   "en": "Granny Zina whispered: \"Ask the old man why he sets out two mugs.\"",
+   "shot": "Зина шепчет"
   },
   {
    "ru": "Марина побежала к маяку. Но у двери уже стоял сержант.",
@@ -170,6 +210,11 @@
    "shot": "Фото 1994"
   },
   {
+   "ru": "Степаныч не мог вдохнуть. Тридцать лет он светил сыну, которого считал мёртвым.",
+   "en": "Stepanych couldn't breathe. For thirty years, he had been shining for a son he thought was dead.",
+   "shot": "Степаныч крупно"
+  },
+  {
    "ru": "Тридцать лет назад он не утонул. Он сбежал и стал контрабандистом.",
    "en": "Thirty years ago, he didn't drown. He ran away and became a smuggler.",
    "shot": "Лодка с ящиками"
@@ -178,6 +223,11 @@
    "ru": "А сержант все эти годы встречал их лодки в темноте.",
    "en": "And all these years, the sergeant met their boats in the dark.",
    "shot": "Сержант с фонарём"
+  },
+  {
+   "ru": "Это сержант перерезал провод. Чтобы маяк не выдал их лодку.",
+   "en": "It was the sergeant who cut the cable. So the light wouldn't give their boat away.",
+   "shot": "Нож и провод"
   },
   {
    "ru": "Но шторм крепчал, и лодка шла прямо на рифы.",
@@ -195,6 +245,11 @@
    "shot": "Катер с прожектором"
   },
   {
+   "ru": "Патрульный катер уже шёл вдоль берега, и прожектор шарил по волнам.",
+   "en": "The patrol boat was already sweeping the coast, its searchlight raking the waves.",
+   "shot": "Катер"
+  },
+  {
    "ru": "Степаныч положил руку на рубильник.",
    "en": "Stepanych put his hand on the switch.",
    "shot": "Рубильник"
@@ -203,6 +258,11 @@
    "ru": "Марина прошептала: «Решать вам».",
    "en": "Marina whispered: \"It's your call.\"",
    "shot": "Марина"
+  },
+  {
+   "ru": "Радио захрипело: «Папа… мы не видим скал».",
+   "en": "The radio crackled: \"Dad... we can't see the rocks.\"",
+   "shot": "Радио"
   },
   {
    "ru": "И тут кто-то начал подниматься по лестнице.",

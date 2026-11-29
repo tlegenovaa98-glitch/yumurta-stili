@@ -1,0 +1,97 @@
+<!doctype html><meta charset="utf-8"><title>Series player</title>
+<style>body{margin:0;background:#000}canvas{display:block;width:540px;height:960px}</style>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script type="module">
+// series.html?story=smotritel&ep=1&lang=ru — plays one episode: shots from episodes.js, beat times from timing.json,
+// lip flap from voice/env_<ep>_<lang>.json (if present). Captures with flat/render.mjs.
+import * as S from './sets.js';
+import { ease } from './flat.js';
+const q = new URLSearchParams(location.search);
+const story = q.get('story') || 'smotritel', EP = q.get('ep') || '1', LANG = q.get('lang') || 'ru';
+const { EPISODES, TITLE } = await import(`../../stories/${story}/episodes.js`);
+const timing = await (await fetch(`../../stories/${story}/timing.json`)).json();
+let env = null; try { const r = await fetch(`../../stories/${story}/voice/env_${EP}_${LANG}.json`); if (r.ok) env = await r.json(); } catch (e) {}
+const T = timing[EP][LANG], SHOTS = EPISODES[EP];
+const W = 1080, H = 1920, FPS = 24, TAIL = 2.2, DUR = T.dur + TAIL;
+const cv = document.getElementById('out'), out = cv.getContext('2d');
+const buf = document.createElement('canvas'); buf.width = W; buf.height = H; const ctx = buf.getContext('2d');
+const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const actx = acc.getContext('2d');
+const starts = T.beats, ends = starts.slice(1).concat([DUR]);
+const WHIP = .32;
+
+function envAt(t) { if (!env) return Math.max(0, Math.sin(t * 17) * .6 + Math.sin(t * 7.3) * .4); const i = Math.floor(t * env.fps); return env.v[Math.max(0, Math.min(env.v.length - 1, i))] || 0; }
+function makeG(t, i) {
+  const t0 = starts[i], t1 = ends[i];
+  return {
+    ctx, lang: LANG, dur: t1 - t0,
+    mouth: who => T.quotes.some(([a, b, w]) => w === who && t >= a && t <= b) ? Math.min(1, envAt(t) * 1.6) : 0,
+    markIn: name => { const m = T.marks[name]; return m != null && m >= t0 - .5 && m < t1 + .5 ? m - t0 : null; },
+  };
+}
+function shotIndex(t) { let i = 0; while (i < starts.length - 1 && t >= starts[i + 1]) i++; return i; }
+
+function drawWorld(t) {
+  const i = shotIndex(t), s = SHOTS[i], t0 = starts[i], t1 = ends[i], lt = t - t0, k = Math.min(1, lt / (t1 - t0));
+  const g = makeG(t, i), o = typeof s.o === 'function' ? s.o(g) : s.o;
+  const cam = s.cam || { z: [1, 1.08], x: [540, 540], y: [960, 960] }, e = k;
+  const z = cam.z[0] + (cam.z[1] - cam.z[0]) * e, cx = cam.x[0] + (cam.x[1] - cam.x[0]) * e, cy = cam.y[0] + (cam.y[1] - cam.y[0]) * e;
+  // whip between different sets: slide out before the boundary, slide in after it
+  let off = 0, whip = false;
+  const nextDiff = i < SHOTS.length - 1, prevDiff = i > 0;
+  if (nextDiff && t1 - t < WHIP / 2) { off = -ease(1 - (t1 - t) / (WHIP / 2)) * 1300; whip = true; }
+  if (prevDiff && lt < WHIP / 2) { off = ease(1 - lt / (WHIP / 2)) * 1300; whip = true; }
+  ctx.save(); ctx.fillStyle = '#0c0f1a'; ctx.fillRect(0, 0, W, H);
+  ctx.translate(W / 2 + off, H / 2); ctx.scale(z, z); ctx.translate(-cx, -cy);
+  S[s.set](g, lt, o);
+  ctx.restore();
+  return { s, whip };
+}
+
+const grain = document.createElement('canvas'); grain.width = grain.height = 256;
+{ const gx = grain.getContext('2d'), im = gx.createImageData(256, 256); let seed = 7; for (let i = 0; i < im.data.length; i += 4) { seed = (seed * 16807) % 2147483647; const v = seed % 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 20; } gx.putImageData(im, 0, 0); }
+const rnd = s => { const x = Math.sin(s * 127.1) * 43758.5453; return x - Math.floor(x); };
+const FONT = (w, px) => `${w} ${px}px Montserrat, "Segoe UI", "DejaVu Sans", sans-serif`;
+
+function post(t, s) {
+  const v = out.createRadialGradient(W / 2, H * .45, H * .25, W / 2, H * .5, H * .78);
+  v.addColorStop(0, 'rgba(8,8,20,0)'); v.addColorStop(1, 'rgba(8,8,20,.62)'); out.fillStyle = v; out.fillRect(0, 0, W, H);
+  out.save(); out.globalCompositeOperation = 'overlay'; const gx = Math.floor(rnd(t * 31) * 256), gy = Math.floor(rnd(t * 17) * 256);
+  out.translate(-gx, -gy); out.fillStyle = out.createPattern(grain, 'repeat'); out.fillRect(0, 0, W + 256, H + 256); out.restore();
+  // location / time panel
+  const box = (x, label, val, col) => {
+    out.fillStyle = 'rgba(14,14,22,.72)'; out.strokeStyle = col; out.lineWidth = 3;
+    out.beginPath(); out.roundRect(x, 150, 400, 80, 10); out.fill(); out.stroke();
+    out.fillStyle = '#c9c3cf'; out.font = FONT(700, 20); out.textAlign = 'left'; out.textBaseline = 'alphabetic'; out.fillText(label, x + 22, 182);
+    out.fillStyle = col; out.font = FONT(800, 34); out.fillText(val, x + 22, 218);
+  };
+  box(60, LANG === 'ru' ? 'МЕСТО' : 'PLACE', s.place[LANG], '#e8743a'); box(480, LANG === 'ru' ? 'ВРЕМЯ' : 'TIME', s.time, '#e8e2ee');
+  out.fillStyle = 'rgba(240,236,246,.85)'; out.font = FONT(800, 24); out.textAlign = 'left';
+  out.fillText(`${TITLE[LANG]} · ${LANG === 'ru' ? 'СЕРИЯ' : 'EPISODE'} ${EP}`, 64, 128);
+  // ending: "to be continued"
+  if (t > T.dur + .2) {
+    const k = ease((t - T.dur - .2) / .5);
+    out.fillStyle = `rgba(6,6,12,${.55 * k})`; out.fillRect(0, 0, W, H);
+    out.save(); out.globalAlpha = k; out.textAlign = 'center'; out.textBaseline = 'middle';
+    out.font = FONT(900, 72); out.fillStyle = '#fff';
+    out.shadowColor = 'rgba(0,0,0,.7)'; out.shadowBlur = 16;
+    out.fillText(LANG === 'ru' ? 'ПРОДОЛЖЕНИЕ' : 'TO BE', W / 2, H * .42); out.fillText(LANG === 'ru' ? 'СЛЕДУЕТ…' : 'CONTINUED…', W / 2, H * .42 + 86);
+    out.font = FONT(800, 36); out.fillStyle = '#e8743a';
+    out.fillText(EP < 3 ? (LANG === 'ru' ? `Серия ${+EP + 1} — скоро` : `Episode ${+EP + 1} coming soon`) : (LANG === 'ru' ? 'Финал — скоро' : 'Finale coming soon'), W / 2, H * .42 + 190);
+    out.restore();
+  }
+  // a quick fade-in from black at the very start
+  if (t < .12) { out.fillStyle = `rgba(0,0,0,${1 - t / .12})`; out.fillRect(0, 0, W, H); }
+}
+
+window.render = t => {
+  const r = drawWorld(t);
+  if (r.whip) {
+    actx.clearRect(0, 0, W, H); const N = 10;
+    for (let j = 0; j < N; j++) { drawWorld(t + (j / N - .5) / FPS); actx.globalAlpha = 1 / (j + 1); actx.drawImage(buf, 0, 0); }
+    actx.globalAlpha = 1; out.drawImage(acc, 0, 0);
+  } else out.drawImage(buf, 0, 0);
+  post(t, r.s);
+};
+window.__meta = { FPS, DUR, NAME: `${story}_${EP}_${LANG}`, starts, shots: SHOTS.map(s => ({ set: s.set, sfx: s.sfx || [] })), marks: T.marks };
+window.__ready = true;
+</script>

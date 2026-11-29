@@ -16,6 +16,7 @@ page.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.tex
 await page.goto(`http://127.0.0.1:${port}/engine/flat/${pageName}${args.q ? '?' + args.q : ''}`, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__ready, { timeout: 60000 });
 const meta = await page.evaluate(() => window.__meta);
+if (args.meta) { fs.writeFileSync(args.meta, JSON.stringify(meta)); console.log('meta ->', args.meta); await browser.close(); server.close(); process.exit(0); }
 const grab = async t => {
   const url = await page.evaluate(t => { window.render(t); return document.getElementById('out').toDataURL('image/png'); }, t);
   return Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');
@@ -27,8 +28,9 @@ if (args.still !== undefined) {
   }
 } else {
   const FPS = meta.FPS, from = +(args.from || 0), to = +(args.to || meta.DUR), N = Math.round((to - from) * FPS);
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-',
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', String(args.crf || 18), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', args.out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const audio = args.audio ? ['-i', args.audio, '-map', '0:v:0', '-map', '1:a:0', '-c:a', 'aac', '-b:a', '256k', '-shortest'] : [];
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-', ...audio,
+    '-c:v', 'libx264', '-preset', args.preset || 'medium', '-crf', String(args.crf || 18), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', args.out], { stdio: ['pipe', 'inherit', 'inherit'] });
   for (let i = 0; i < N; i++) {
     const buf = await grab(from + i / FPS);
     if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));

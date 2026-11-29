@@ -34,4 +34,15 @@ export const CAST = {
     name: 'Гоша', skin: '#f4d2b4', hair: { style: 'short', color: '#4a3226' }, beard: { style: 'stubble', color: '#4a3226' },
     top: { kind: 'hoodie', color: '#d95f3b' }, bottom: { color: '#2f3446' }, shoes: '#e8e2da', hat: { kind: 'beanie', color: '#2d5f8a' },
   },
+  alexei: { // the keeper's son, now a smuggler
+    name: 'Алексей', skin: '#e2b08a', hair: { style: 'short', color: '#2a2224' }, beard: { style: 'stubble', color: '#2a2224' },
+    top: { kind: 'raincoat', color: '#3f4a3e' }, bottom: { color: '#262a36' }, shoes: '#18161c', hat: { kind: 'beanie', color: '#1e2230', pom: '#1e2230' }, build: 1.05,
+  },
+  young: { // the keeper in 1994 (old photo)
+    name: 'Степаныч 1994', skin: '#e8b48e', hair: { style: 'side', color: '#4a3226' }, beard: { style: 'mustache', color: '#4a3226' },
+    top: { kind: 'raincoat', color: '#e9b43a' }, bottom: { color: '#3d4458' }, shoes: '#2a2228',
+  },
+  boy: { // Alexei as a boy (old photo)
+    name: 'Лёша', skin: '#f1c6a0', hair: { style: 'short', color: '#3a2a24' }, top: { kind: 'sweater', color: '#3a6a9a', stripe: '#e8e2da' }, bottom: { color: '#2f3446' }, shoes: '#2a2228', height: .72, build: .8,
+  },
 };
