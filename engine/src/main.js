@@ -28,7 +28,8 @@ const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(50, W / H, .1, 400);
 const ctx = { THREE, scene, cam, renderer, W, H, words: words.words, env, fps: story.FPS || 30 };
 await story.setup(ctx);
-const post = new Post(renderer, W, H);
+// story.RAW: plain three.js render (no ink / grade pass) for non-egg-head looks
+const post = story.RAW ? { render: (sc, c) => { renderer.shadowMap.needsUpdate = true; renderer.render(sc, c); } } : new Post(renderer, W, H);
 
 function one(t) {
   const look = story.frame(t, ctx) || {};
@@ -47,7 +48,8 @@ window.render = (t) => {
     }
     g.globalAlpha = 1;
   }
-  if (!q.has('nocap') && look.captions !== false) drawCaption(g, groups, t, W, H);
+  if (!q.has('nocap') && look.captions !== false && !story.drawCaption) drawCaption(g, groups, t, W, H);
+  if (story.drawCaption && !q.has('nocap') && look.captions !== false) story.drawCaption(g, groups, t, W, H);
   if (story.overlay) story.overlay(g, t, ctx);
 };
 window.__meta = { DUR: story.DUR, FPS: story.FPS || 30, NAME: story.NAME || STORY, W, H, CUES: story.CUES || [] };
