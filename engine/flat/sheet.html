@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>Flat cast sheet</title>
+<style>body{margin:0;background:#1b1d2a}canvas{display:block}</style>
+<canvas id="out" width="2400" height="1700"></canvas>
+<script type="module">
+import { Flat, EXPRESSIONS, blinkAt } from './flat.js';
+import { CAST } from './cast.js';
+const cv = document.getElementById('out'), ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+const L = { dir: [-0.85, -0.5], shadow: [0.66, 0.62, 0.8], skin: [0.84, 0.7, 0.72], d: 0.5 };
+window.render = t => {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a2f45'); g.addColorStop(1, '#171926');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // warm key from the upper left
+  const rg = ctx.createRadialGradient(300, 100, 0, 300, 100, 1400); rg.addColorStop(0, 'rgba(255,190,110,.22)'); rg.addColorStop(1, 'rgba(255,190,110,0)');
+  ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(0, 960, W, 60);
+  const keys = Object.keys(CAST);
+  ctx.font = '800 30px Montserrat, "Segoe UI", "DejaVu Sans", sans-serif'; ctx.textAlign = 'center';
+  keys.forEach((k, i) => {
+    const x = 150 + i * 300, y = 940, c = new Flat(CAST[k]);
+    ctx.fillStyle = 'rgba(10,10,20,.35)'; ctx.beginPath(); ctx.ellipse(x + 30, y + 4, 110, 16, 0, 0, Math.PI * 2); ctx.fill();
+    const look = [.4, -.3, .2, -.4, .5, 0, -.2, .35][i];
+    c.draw(ctx, x, y, 100, { look, expr: ['smile', 'smug', 'happy', 'neutral', 'worried', 'angry', 'smile', 'surprised'][i],
+      armL: i === 2 ? [150, 30] : [10, 6], armR: i === 7 ? [150, 40] : [10, 6] }, L);
+    ctx.fillStyle = '#f4efe6'; ctx.fillText(CAST[k].name, x, y + 60);
+  });
+  // expression row: heads of two characters
+  const ex = EXPRESSIONS;
+  [['gosha', 1120], ['marina', 1430]].forEach(([k, yy]) => {
+    const c = new Flat(CAST[k]);
+    ex.forEach((e, j) => {
+      const x = 130 + j * 236;
+      ctx.save(); ctx.beginPath(); ctx.rect(x - 115, yy - 115, 230, 270); ctx.clip();
+      ctx.fillStyle = '#262a3d'; ctx.fillRect(x - 115, yy - 115, 230, 270);
+      c.draw(ctx, x, yy + 575 + 30, 100, { expr: e, look: (j % 3 - 1) * .35, mouth: e === 'surprised' ? 0 : 0 }, L);
+      ctx.restore();
+      ctx.fillStyle = '#a9a4b8'; ctx.font = '600 22px "DejaVu Sans", sans-serif'; ctx.fillText(e, x, yy + 182);
+    });
+  });
+};
+window.__meta = { FPS: 24, DUR: 1 }; window.__ready = true;
+</script>

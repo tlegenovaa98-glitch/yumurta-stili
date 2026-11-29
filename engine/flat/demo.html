@@ -1,0 +1,197 @@
+<!doctype html><meta charset="utf-8"><title>Flat style demo</title>
+<style>body{margin:0;background:#000}canvas{display:block;width:540px;height:960px}</style>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script type="module">
+// Demo of the flat style: three shots, gliding camera, a whip pan with motion blur, light cones with dust,
+// grain + vignette, one-to-two-word captions and a location/time panel. All characters come from cast.js.
+import { Flat, blinkAt, flapFake, ease, rgb, hex, mix } from './flat.js';
+import { CAST } from './cast.js';
+const cv = document.getElementById('out'), out = cv.getContext('2d');
+const W = 1080, H = 1920, FPS = 24, DUR = 12.5;
+const buf = document.createElement('canvas'); buf.width = W; buf.height = H; const ctx = buf.getContext('2d');
+const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const actx = acc.getContext('2d');
+const C = Object.fromEntries(Object.entries(CAST).map(([k, v]) => [k, new Flat(v)]));
+const R = (a, b, t) => a + (b - a) * t;
+const rnd = s => { const x = Math.sin(s * 127.1) * 43758.5453; return x - Math.floor(x); };
+
+// ---------- shared drawing ----------
+function glow(x, y, r, col, a = 1) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r); const c = hex(col);
+  g.addColorStop(0, rgb(c, .55 * a)); g.addColorStop(.25, rgb(c, .28 * a)); g.addColorStop(.6, rgb(c, .1 * a)); g.addColorStop(1, rgb(c, 0));
+  ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); ctx.restore();
+}
+function cone(x, y, w0, w1, len, col, a, ang = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createLinearGradient(0, 0, 0, len); const c = hex(col);
+  g.addColorStop(0, rgb(c, a)); g.addColorStop(1, rgb(c, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-w0 / 2, 0); ctx.lineTo(w0 / 2, 0); ctx.lineTo(w1 / 2, len); ctx.lineTo(-w1 / 2, len); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function dust(t, x, y, w, h, n, seed, a = .7) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) {
+    const px = x + ((rnd(i + seed) * w + Math.sin(t * .4 + i) * 20 + t * 6) % w), py = y + ((rnd(i * 3.1 + seed) * h - t * 14 * (.4 + rnd(i))) % h + h) % h;
+    ctx.fillStyle = `rgba(255,236,210,${a * (.3 + .7 * rnd(i * 7.7)) * (.6 + .4 * Math.sin(t * 2 + i))})`;
+    ctx.beginPath(); ctx.arc(px, py, 1.5 + rnd(i * 5.3) * 2.5, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+function wallGrad(top, bot) { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, top); g.addColorStop(1, bot); ctx.fillStyle = g; ctx.fillRect(-2000, -2000, W + 4000, H + 4000); }
+
+// ---------- shot 1: lighthouse keeper by his lamp ----------
+function shot1(t) {
+  wallGrad('#1e2b3d', '#121a28');
+  // plank wall: thin darker joints
+  ctx.fillStyle = 'rgba(8,14,24,.35)'; for (let x = -400; x < W + 400; x += 150) ctx.fillRect(x, -600, 5, H + 1200);
+  // window with rain and a sweeping beam
+  ctx.save(); ctx.translate(120, 380);
+  ctx.fillStyle = '#0b1424'; ctx.fillRect(0, 0, 360, 500);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 360, 500); ctx.clip();
+  const sea = ctx.createLinearGradient(0, 0, 0, 500); sea.addColorStop(0, '#16284a'); sea.addColorStop(.62, '#22406a'); sea.addColorStop(.63, '#0d1b33'); sea.addColorStop(1, '#0a1428'); ctx.fillStyle = sea; ctx.fillRect(0, 0, 360, 500);
+  const ba = Math.sin(t * .9) * .5; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(180, 300); ctx.rotate(-1.3 + ba);
+  const bg = ctx.createLinearGradient(0, 0, 600, 0); bg.addColorStop(0, 'rgba(255,240,190,.5)'); bg.addColorStop(1, 'rgba(255,240,190,0)'); ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(600, -60); ctx.lineTo(600, 60); ctx.fill(); ctx.restore();
+  ctx.strokeStyle = 'rgba(170,200,235,.35)'; ctx.lineWidth = 2;
+  for (let i = 0; i < 60; i++) { const x = (rnd(i) * 420 + t * 260) % 420 - 30, y = (rnd(i * 2.3) * 560 + t * 900) % 560 - 40; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 10, y + 34); ctx.stroke(); }
+  ctx.restore();
+  ctx.fillStyle = '#3a2a2a'; ctx.fillRect(-18, -18, 396, 18); ctx.fillRect(-18, 500, 396, 26); ctx.fillRect(-18, 0, 18, 500); ctx.fillRect(360, 0, 18, 500); ctx.fillRect(171, 0, 18, 500); ctx.fillRect(0, 240, 360, 16);
+  ctx.restore();
+  // shelf with a map scroll
+  ctx.fillStyle = '#4a2f2a'; ctx.fillRect(640, 520, 360, 22); ctx.fillStyle = '#d8c7a0'; ctx.fillRect(700, 470, 140, 50); ctx.fillStyle = '#7a4a3a'; ctx.fillRect(870, 440, 60, 80);
+  // character: warm key from the lamp on the right
+  const L = { dir: [.85, -.25], shadow: [.5, .55, .78], skin: [.68, .55, .66], d: .55 };
+  const talk = t > .3 && t < 3.5, expr = t < 1.8 ? 'neutral' : 'smug';
+  C.stepanych.draw(ctx, 470, 2350, 270, { look: .35, expr, mouth: flapFake(t, talk) * .8, blink: blinkAt(t, 3), armL: [8, 4], armR: [14, 24] }, L);
+  // table in front and the lamp on it
+  ctx.fillStyle = '#3c2626'; ctx.fillRect(-300, 1520, W + 600, 600); ctx.fillStyle = '#563634'; ctx.fillRect(-300, 1500, W + 600, 34);
+  const lx = 860, ly = 1260, fl = 1 + Math.sin(t * 13) * .03 + Math.sin(t * 7.1) * .03;
+  glow(lx, ly + 20, 900 * fl, '#ff9a3c', .9); glow(lx, ly + 20, 260 * fl, '#ffc36a', 1);
+  ctx.fillStyle = '#2a2026'; ctx.fillRect(lx - 70, 1470, 140, 36); ctx.fillRect(lx - 14, 1400, 28, 80);
+  ctx.fillStyle = 'rgba(255,214,150,.55)'; ctx.beginPath(); ctx.ellipse(lx, ly + 40, 80, 120, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff3d0'; ctx.beginPath(); ctx.ellipse(lx, ly + 70, 16 * fl, 34 * fl, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#2a2026'; ctx.fillRect(lx - 44, ly - 90, 88, 18);
+  dust(t, 520, 700, 560, 900, 40, 11, .5);
+}
+
+// ---------- shot 2: two at a table under a hanging lamp ----------
+function shot2(t) {
+  wallGrad('#2a3550', '#171d2e');
+  ctx.fillStyle = '#233049'; ctx.fillRect(-500, 1180, W + 1000, 900); // wainscot
+  ctx.fillStyle = '#1b2538'; ctx.fillRect(-500, 1170, W + 1000, 16);
+  // calendar on the wall
+  ctx.fillStyle = '#e9e2d4'; ctx.fillRect(110, 560, 170, 220); ctx.fillStyle = '#b8434a'; ctx.fillRect(110, 560, 170, 52);
+  ctx.fillStyle = '#4a4458'; for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) ctx.fillRect(126 + c * 30, 632 + r * 34, 18, 18);
+  // pendant lamp and its cone
+  const lx = 540, ly = 360;
+  ctx.strokeStyle = '#141824'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(lx, -600); ctx.lineTo(lx, ly - 60); ctx.stroke();
+  cone(lx, ly + 10, 200, 1100, 1400, '#ffcf8a', .22);
+  ctx.fillStyle = '#2b3a33'; ctx.beginPath(); ctx.moveTo(lx - 40, ly - 70); ctx.lineTo(lx + 40, ly - 70); ctx.lineTo(lx + 120, ly + 10); ctx.lineTo(lx - 120, ly + 10); ctx.fill();
+  glow(lx, ly + 14, 700, '#ffb560', .8); glow(lx, ly + 14, 140, '#fff0c8', 1);
+  const L = { dir: [-.3, -1], shadow: [.55, .55, .76], skin: [.76, .64, .7], d: .3 };
+  // Marina left, Gosha right (both sitting, legs hidden by the table)
+  const shrug = ease((t - 1.6) / .25) - ease((t - 3.0) / .3);
+  const mExpr = t < 2.0 ? 'neutral' : 'surprised';
+  C.marina.draw(ctx, 290, 1840, 155, { look: .45, expr: mExpr, blink: blinkAt(t, 5), armR: [30, 60], armL: [8, 30], legs: 'sit', lean: .05 }, L);
+  C.gosha.draw(ctx, 790, 1840, 155, { look: -.4, expr: t < 1.5 ? 'smile' : 'smug', mouth: flapFake(t + 1, t > .2 && t < 1.6) * .8, blink: blinkAt(t, 8),
+    armL: [R(20, 35, shrug), R(50, 95, shrug)], armR: [R(20, 35, shrug), R(50, 95, shrug)], legs: 'sit', tilt: -.08 * shrug }, L);
+  // table
+  ctx.fillStyle = '#6b3f36'; ctx.fillRect(-300, 1380, 1680, 40); ctx.fillStyle = '#4b2b2a'; ctx.fillRect(-300, 1420, 1680, 700);
+  ctx.fillStyle = 'rgba(255,200,140,.18)'; ctx.fillRect(-300, 1380, 1680, 12);
+  // two mugs
+  for (const [x, c] of [[430, '#d9e2ea'], [640, '#e0b24f']]) { ctx.fillStyle = c; ctx.fillRect(x - 32, 1320, 64, 64); ctx.fillStyle = 'rgba(30,30,50,.25)'; ctx.fillRect(x + 6, 1320, 26, 64); }
+  dust(t, 200, 380, 680, 1000, 55, 3, .6);
+}
+
+// ---------- shot 3: backlit doorway, officer in the light ----------
+function shot3(t) {
+  ctx.fillStyle = '#0f1320'; ctx.fillRect(-2000, -2000, W + 4000, H + 4000);
+  // corridor walls in perspective
+  const vx = 540, vy = 900;
+  ctx.fillStyle = '#1a2133'; ctx.beginPath(); ctx.moveTo(-600, -400); ctx.lineTo(vx - 230, vy - 420); ctx.lineTo(vx - 230, vy + 300); ctx.lineTo(-600, 2600); ctx.fill();
+  ctx.fillStyle = '#151b2b'; ctx.beginPath(); ctx.moveTo(1680, -400); ctx.lineTo(vx + 230, vy - 420); ctx.lineTo(vx + 230, vy + 300); ctx.lineTo(1680, 2600); ctx.fill();
+  // door opening (bright)
+  const open = ease(t / 1.4);
+  ctx.fillStyle = '#fff4dc'; ctx.fillRect(vx - 170, vy - 330, 340 * open, 630);
+  glow(vx, vy, 1100, '#ffe2a8', .55 * open + .1);
+  // floor and light rays on it
+  ctx.fillStyle = '#1d1a22'; ctx.beginPath(); ctx.moveTo(vx - 230, vy + 300); ctx.lineTo(vx + 230, vy + 300); ctx.lineTo(1680, 2600); ctx.lineTo(-600, 2600); ctx.fill();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 4; i++) { const s = -170 + i * 110; ctx.fillStyle = `rgba(255,230,180,${.16 * open})`; ctx.beginPath(); ctx.moveTo(vx + s, vy + 300); ctx.lineTo(vx + s + 60, vy + 300); ctx.lineTo(vx + (s + 60) * 6, 2600); ctx.lineTo(vx + s * 6, 2600); ctx.fill(); }
+  ctx.restore();
+  // officer as a silhouette against the door
+  ctx.save(); ctx.filter = 'brightness(0.28) saturate(0.6)';
+  C.sergeant.draw(ctx, vx + 20, vy + 300, 82, { look: -.2, expr: 'angry', armL: [8, 4], armR: [6, 2] });
+  ctx.restore();
+  // grandmother in the foreground, rim-lit from the door
+  const L = { dir: [-.6, -1], shadow: [.36, .38, .55], skin: [.5, .42, .52], d: .38 };
+  C.zina.draw(ctx, 860, 2500, 250, { look: -.55, expr: t < 1.2 ? 'worried' : 'scared', blink: blinkAt(t, 2), armL: [25, 80], armR: [10, 10], sweat: t > 1.6 }, L);
+  dust(t, 250, 500, 600, 1100, 60, 7, .7);
+}
+
+// ---------- timeline: shots, camera, captions ----------
+const SHOTS = [
+  { t0: 0, t1: 4.2, draw: shot1, cam: k => ({ x: 560 + k * 30, y: 980, z: 1.0 + k * .1 }), place: 'МАЯК', time: '02:14' },
+  { t0: 4.2, t1: 8.6, draw: shot2, cam: k => ({ x: 540 - k * 40, y: 1020 - k * 30, z: 1.04 + k * .09 }), place: 'КУХНЯ', time: '02:20' },
+  { t0: 8.6, t1: DUR, draw: shot3, cam: k => ({ x: 560 + k * 20, y: 1000, z: 1.0 + k * .12 }), place: 'КОРИДОР', time: '02:31' },
+];
+const WORDS = [[.2, 'Каждую ночь'], [1.1, 'он зажигал'], [2.0, 'маяк,'], [2.7, 'который'], [3.3, 'никто не видел'],
+  [4.5, '«Зачем?» —'], [5.3, 'смеялся Гоша'], [6.2, 'пожал'], [6.7, 'плечами'], [7.6, 'а Марина'], [8.1, 'замолчала'],
+  [8.9, 'пока в дверь'], [9.8, 'не постучали'], [10.9, 'в два'], [11.5, 'тридцать']];
+const WHIP = .3; // seconds of the whip pan across a shot change
+
+function drawWorld(t) {
+  let i = SHOTS.findIndex(s => t < s.t1); if (i < 0) i = SHOTS.length - 1;
+  const s = SHOTS[i], k = (t - s.t0) / (s.t1 - s.t0), cam = s.cam(k);
+  // whip: slide out sideways before the cut and in from the other side after it
+  let off = 0;
+  const toEnd = s.t1 - t, fromStart = t - s.t0;
+  if (i < SHOTS.length - 1 && toEnd < WHIP / 2) off = -ease(1 - toEnd / (WHIP / 2)) * 1300;
+  if (i > 0 && fromStart < WHIP / 2) off = ease(1 - fromStart / (WHIP / 2)) * 1300;
+  ctx.save(); ctx.translate(W / 2 + off, H / 2); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y);
+  s.draw(t - s.t0);
+  ctx.restore();
+  return { s, i, whip: off !== 0 };
+}
+
+// grain tile
+const grain = document.createElement('canvas'); grain.width = grain.height = 256;
+{ const g = grain.getContext('2d'), im = g.createImageData(256, 256); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 22; } g.putImageData(im, 0, 0); }
+
+function post(t, s) {
+  // vignette
+  const v = out.createRadialGradient(W / 2, H * .45, H * .25, W / 2, H * .5, H * .75);
+  v.addColorStop(0, 'rgba(8,8,20,0)'); v.addColorStop(1, 'rgba(8,8,20,.65)'); out.fillStyle = v; out.fillRect(0, 0, W, H);
+  // grain
+  out.save(); out.globalCompositeOperation = 'overlay'; const gx = Math.floor(rnd(t * 31) * 256), gy = Math.floor(rnd(t * 17) * 256);
+  out.translate(-gx, -gy); out.fillStyle = out.createPattern(grain, 'repeat'); out.fillRect(0, 0, W + 256, H + 256); out.restore();
+  // location / time panel
+  const box = (x, label, val, col) => {
+    out.fillStyle = 'rgba(14,14,22,.72)'; out.strokeStyle = col; out.lineWidth = 3;
+    out.beginPath(); out.roundRect(x, 150, 360, 80, 10); out.fill(); out.stroke();
+    out.fillStyle = '#c9c3cf'; out.font = '700 20px Montserrat, "DejaVu Sans", sans-serif'; out.textAlign = 'left'; out.fillText(label, x + 22, 182);
+    out.fillStyle = col; out.font = '800 34px Montserrat, "DejaVu Sans", sans-serif'; out.fillText(val, x + 22, 218);
+  };
+  box(90, 'МЕСТО', s.place, '#e8743a'); box(470, 'ВРЕМЯ', s.time, '#e8e2ee');
+  // caption
+  const w = [...WORDS].reverse().find(w => t >= w[0]);
+  if (w) {
+    const pop = ease((t - w[0]) / .08);
+    out.save(); out.translate(W / 2, H * .79); out.scale(.9 + .1 * pop, .9 + .1 * pop);
+    out.font = '800 66px Montserrat, "Segoe UI", "DejaVu Sans", sans-serif'; out.textAlign = 'center'; out.textBaseline = 'middle';
+    out.shadowColor = 'rgba(0,0,0,.75)'; out.shadowBlur = 14; out.shadowOffsetY = 4;
+    out.lineWidth = 8; out.strokeStyle = 'rgba(20,16,26,.85)'; out.strokeText(w[1], 0, 0);
+    out.shadowColor = 'transparent'; out.fillStyle = '#fff'; out.fillText(w[1], 0, 0); out.restore();
+  }
+}
+
+window.render = t => {
+  const r = drawWorld(t);
+  if (r.whip) { // motion blur: average 8 sub-frames across one frame
+    actx.clearRect(0, 0, W, H); const N = 8;
+    for (let j = 0; j < N; j++) { drawWorld(t + (j / N - .5) / FPS); actx.globalAlpha = 1 / (j + 1); actx.drawImage(buf, 0, 0); }
+    actx.globalAlpha = 1; out.drawImage(acc, 0, 0);
+  } else out.drawImage(buf, 0, 0);
+  post(t, r.s);
+};
+window.__meta = { FPS, DUR, NAME: 'flat-demo' }; window.__ready = true;
+</script>
