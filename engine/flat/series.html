@@ -25,6 +25,7 @@ function makeG(t, i) {
   return {
     ctx, lang: LANG, dur: t1 - t0,
     mouth: who => T.quotes.some(([a, b, w]) => w === who && t >= a && t <= b) ? Math.min(1, envAt(t) * 1.6) : 0,
+    inQuote: who => T.quotes.some(([a, b, w]) => w === who && t >= a - .1 && t <= b + .2),
     markIn: name => { const m = T.marks[name]; return m != null && m >= t0 - .5 && m < t1 + .5 ? m - t0 : null; },
   };
 }

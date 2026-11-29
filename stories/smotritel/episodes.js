@@ -42,7 +42,7 @@ const E1 = [
 const E2 = [
   { set: 'exterior', o: g => ({ storm: true, beam: 'on', answer: true, answerAt: g.markIn('answer') ?? 2.4 }), cam: push(1.1, 1.0, 420, 1000), place: P.island, time: '23:52', sfx: ['storm'] },
   { set: 'seaView', o: { mood: 'night', reef: true, storm: true, darkBoat: { x: 200, v: 40, y: 1240, s: .8 }, lightning: [1.2] }, cam: push(1.0, 1.08, 540, 1050), place: P.reef, time: '23:53', sfx: ['waves', 'thunder'] },
-  { set: 'lampRoom', o: { lamp: 'on', lensX: 700, who: [who('stepanych', 330, 1640, 165, { look: -.6, expr: 'worried', armR: [150, 30], armL: [150, 30] }, { binoc: true })] }, cam: push(1.0, 1.1, 420, 980), place: P.lamp, time: '23:54' },
+  { set: 'lampRoom', o: { lamp: 'on', lensX: 700, who: [who('stepanych', 330, 1640, 165, { look: -.6, expr: 'worried', armR: [125, 110], armL: [125, 110] }, { binoc: true })] }, cam: push(1.0, 1.1, 420, 980), place: P.lamp, time: '23:54' },
   { set: 'room', o: { bg: 'dark', L: LIGHT.warmR, who: [who('stepanych', 520, 2600, 300, { look: .2, expr: 'scared' }, { talk: 'stepanych' })], extra: (ctx, t) => S.glow(ctx, 1000, 1300, 700, '#ffb050', .7) }, cam: push(1.0, 1.1, 540, 1000), place: P.lamp, time: '23:55' },
   { set: 'seaView', o: { mood: 'morning', beach: true }, cam: push(1.0, 1.1, 540, 1100), place: P.beach, time: '07:10', sfx: ['waves', 'gulls'] },
   { set: 'room', o: { bg: 'police', who: [who('marina', 230, 1900, 160, { look: .5, expr: 'focused' }), who('sergeant', 760, 1950, 165, { look: -.4, expr: 'smug', legs: 'sit' })], extra: ctx => { desk(ctx); } }, cam: push(1.0, 1.08, 540, 1050), place: P.police, time: '13:20', sfx: ['door'] },
@@ -50,10 +50,10 @@ const E2 = [
   { set: 'knife', o: {}, cam: push(1.15, 1.35, 620, 1150), place: P.police, time: '13:22', sfx: ['sting'] },
   { set: 'room', o: { bg: 'police', who: [who('marina', 540, 2600, 300, { look: .3, expr: 'worried', gazeX: 1 })] }, cam: push(1.0, 1.08, 540, 1000), place: P.police, time: '13:22' },
   { set: 'street', o: {}, cam: push(1.0, 1.1, 600, 1000), place: P.street, time: '20:15', sfx: ['phone'] },
-  { set: 'room', o: { bg: 'shop', who: [who('zina', 760, 1950, 165, { look: -.5, expr: 'worried', armL: [80, 20] }), who('marina', 280, 1950, 160, { look: .5, expr: 'neutral', armR: [70, 20] })], extra: ctx => { counter(ctx); paper(ctx, 520, 1290); } }, cam: push(1.0, 1.08, 540, 1050), place: P.shop, time: '20:40', sfx: ['bell'] },
+  { set: 'room', o: { bg: 'shop', who: [who('zina', 700, 1950, 165, { look: -.5, expr: 'worried', armL: [80, 20] })], extra: (ctx, t) => { counter(ctx); paper(ctx, 540, 1350); C.marina.draw(ctx, 250, 2350, 200, { look: .6, expr: 'focused', armR: [60, 40] }, LIGHT.warmR); } }, cam: push(1.0, 1.08, 540, 1050), place: P.shop, time: '20:40', sfx: ['bell'] },
   { set: 'newspaper', o: {}, cam: { z: [1.0, 1.25], x: [540, 560], y: [900, 1000] }, place: P.shop, time: '20:41', sfx: ['paper'] },
   { set: 'exterior', o: { storm: true, beam: 'off', sepia: true, lightning: [.6] }, cam: push(1.0, 1.08, 560, 880), place: P.past, time: '1994', sfx: ['thunder'] },
-  { set: 'newspaper', o: g => ({ note: g.markIn('drown') ?? 2.5 }), cam: { z: [1.2, 1.35], x: [560, 560], y: [1250, 1320] }, place: P.shop, time: '20:42', sfx: ['pen'] },
+  { set: 'newspaper', o: g => ({ note: g.markIn('drown') ?? 2.5 }), cam: { z: [1.05, 1.15], x: [560, 560], y: [1180, 1260] }, place: P.shop, time: '20:42', sfx: ['pen'] },
   { set: 'room', o: { bg: 'shop', L: LIGHT.warmR, who: [who('zina', 520, 2550, 290, { look: .25, expr: 'worried' }, { talk: 'zina' })] }, cam: push(1.0, 1.1, 540, 1000), place: P.shop, time: '20:43' },
   { set: 'room', o: { bg: 'corridor', L: LIGHT.back, who: [who('sergeant', 560, 1200, 82, { look: -.2, expr: 'angry' }, { filter: 'brightness(0.28) saturate(0.6)' }), who('marina', 880, 2500, 250, { look: -.55, expr: 'scared', armL: [25, 80], sweat: true })] }, cam: push(1.0, 1.1, 560, 1000), place: P.lamp, time: '23:30', sfx: ['run', 'door'] },
   { set: 'room', o: { bg: 'night', L: LIGHT.dark, who: [who('sergeant', 540, 2600, 300, { look: .15, expr: 'angry', armR: [70, 60] }, { talk: 'sergeant' })], extra: (ctx, t) => { S.glow(ctx, 900, 1500, 300, '#e8f0ff', .8); } }, cam: push(1.0, 1.12, 540, 1000), place: P.lamp, time: '23:31', sfx: ['sting'] },
@@ -68,10 +68,10 @@ const E3 = [
   { set: 'room', o: g => ({ bg: 'radio', extra: (ctx, t) => S.radio(ctx, t, 540, 1000, 1.5, g.mouth('alexei'), 1) }), cam: push(1.1, 1.25, 540, 960), place: P.lamp, time: '23:35', sfx: ['static'] },
   { set: 'photo', o: {}, cam: push(1.0, 1.2, 540, 980), place: P.past, time: '1994' },
   { set: 'room', o: { bg: 'dark', L: LIGHT.green, who: [who('stepanych', 540, 2600, 300, { look: 0, expr: 'sad', lid: 1 })], extra: (ctx, t) => S.glow(ctx, 540, 1700, 700, '#7cf0a8', .35) }, cam: push(1.0, 1.12, 540, 1000), place: P.lamp, time: '23:36' },
-  { set: 'seaView', o: { mood: 'night', storm: true, darkBoat: { x: 540, v: 0, y: 1300, s: 1.3, crew: [{ c: 'alexei', x: -120, sc: 130, pose: { look: .3, expr: 'focused' } }] } }, cam: push(1.0, 1.1, 540, 1000), place: P.sea, time: '23:36', sfx: ['waves', 'motor'] },
+  { set: 'seaView', o: { mood: 'night', storm: true, darkBoat: { x: 540, v: 0, y: 1300, s: 1.3, crew: [{ c: 'alexei', x: -120, sc: 72, pose: { look: .3, expr: 'focused' } }] } }, cam: push(1.0, 1.1, 540, 1000), place: P.sea, time: '23:36', sfx: ['waves', 'motor'] },
   { set: 'pierNight', o: {}, cam: push(1.0, 1.08, 540, 1000), place: P.pier, time: '23:37', sfx: ['waves'] },
   { set: 'knife', o: {}, cam: push(1.35, 1.15, 620, 1150), place: P.police, time: '23:37' },
-  { set: 'seaView', o: { mood: 'night', storm: true, reef: true, darkBoat: { x: 100, v: 60, y: 1240, s: .9, crew: [{ c: 'alexei', x: -120, sc: 130, pose: { look: .5, expr: 'scared' } }] }, lightning: [1.0] }, cam: push(1.0, 1.1, 540, 1050), place: P.reef, time: '23:38', sfx: ['waves', 'thunder'] },
+  { set: 'seaView', o: { mood: 'night', storm: true, reef: true, darkBoat: { x: 100, v: 60, y: 1240, s: .9, crew: [{ c: 'alexei', x: -120, sc: 72, pose: { look: .5, expr: 'scared' } }] }, lightning: [1.0] }, cam: push(1.0, 1.1, 540, 1050), place: P.reef, time: '23:38', sfx: ['waves', 'thunder'] },
   { set: 'seaView', o: { mood: 'night', storm: true, reef: true, splash: true, lightning: [.3] }, cam: push(1.15, 1.3, 540, 1200), place: P.reef, time: '23:38', sfx: ['crash'] },
   { set: 'seaView', o: { mood: 'night', storm: true, patrol: true }, cam: push(1.0, 1.08, 600, 1000), place: P.sea, time: '23:38', sfx: ['siren'] },
   { set: 'seaView', o: { mood: 'night', storm: true, patrol: true, lightning: [1.5] }, cam: push(1.1, 1.2, 760, 1000), place: P.sea, time: '23:39', sfx: ['motor'] },
@@ -98,6 +98,6 @@ function cobweb(ctx) {
   for (let r = 60; r < 260; r += 50) { ctx.beginPath(); ctx.arc(110, 700, r, 0, 1.6); ctx.stroke(); }
   ctx.fillStyle = 'rgba(200,200,210,.12)'; ctx.fillRect(130, 760, 820, 30);
 }
-function desk(ctx) { ctx.fillStyle = '#5a3a30'; ctx.fillRect(520, 1500, 700, 40); ctx.fillStyle = '#3e2822'; ctx.fillRect(540, 1540, 660, 500); ctx.fillStyle = '#e8e2d6'; ctx.fillRect(640, 1470, 140, 30); ctx.fillStyle = '#2a7ac8'; ctx.fillRect(840, 1488, 60, 10); ctx.fillStyle = '#c9d0dc'; ctx.fillRect(820, 1482, 90, 8); }
+function desk(ctx) { ctx.fillStyle = '#5a3a30'; ctx.fillRect(420, 1500, 800, 40); ctx.fillStyle = '#3e2822'; ctx.fillRect(440, 1540, 760, 500); ctx.fillStyle = '#e8e2d6'; ctx.fillRect(640, 1470, 140, 30); ctx.fillStyle = '#2a7ac8'; ctx.fillRect(840, 1488, 60, 10); ctx.fillStyle = '#c9d0dc'; ctx.fillRect(820, 1482, 90, 8); }
 function counter(ctx) { ctx.fillStyle = '#6a4434'; ctx.fillRect(-500, 1380, 2100, 40); ctx.fillStyle = '#4a2e26'; ctx.fillRect(-500, 1420, 2100, 700); }
 function paper(ctx, x, y) { ctx.save(); ctx.translate(x, y); ctx.rotate(-.1); ctx.fillStyle = '#e6dcc6'; ctx.fillRect(-90, -60, 180, 120); ctx.fillStyle = '#7a7060'; for (let i = 0; i < 4; i++) ctx.fillRect(-70, -40 + i * 24, 140 - (i % 2) * 40, 8); ctx.restore(); }

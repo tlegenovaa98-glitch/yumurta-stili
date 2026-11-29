@@ -79,6 +79,7 @@ export class Flat {
 
   // world-space position of a hand (for props): call after draw()
   hand(side) { return this._hands?.[side]; }
+  head() { return this._headW; }
 
   draw(ctx, x, y, sc, pose = {}, L = DEFAULT_LIGHT) {
     const s = this.s, p = Object.assign({ look: 0, blink: 0, mouth: 0, expr: 'neutral', armL: [10, 6], armR: [10, 6], legs: 'stand', lean: 0, tilt: 0 }, pose);
@@ -91,7 +92,7 @@ export class Flat {
     const torsoW = 1.25 * B, hipW = 1.35 * B + s.belly * .3;
     // ---- legs ----
     const legR = .27 * B, shoe = C(s.shoes), bot = C(s.bottom.color);
-    const legs = [];
+    const legs = []; let bob = 0;
     if (p.legs === 'sit') {
       // thighs forward toward the side the character faces, shins down
       const f = p.look >= 0 ? 1 : -1;
@@ -100,13 +101,20 @@ export class Flat {
         legs.push({ h0, knee, foot, far: k * f < 0 });
       }
     } else {
-      const ph = p.legs === 'walk' ? Math.sin(p.walk || 0) : 0;
+      // walk: legs swing forward/back toward the side the character faces; the passing leg lifts its knee
+      const w = p.legs === 'walk', ph = w ? p.walk || 0 : 0, f = p.look >= 0 ? 1 : -1;
       for (const k of [-1, 1]) {
-        const h0 = [hip[0] + k * .36 * B, hip[1] + .1];
-        const sw = ph * k * 22;
-        const knee = limb(h0, 1.0 * H, sw), foot = limb(knee, 1.05 * H, sw * (sw > 0 ? 0.2 : 1.4));
+        const h0 = [hip[0] + k * .3 * B, hip[1] + .1];
+        const s = w ? Math.sin(ph + (k > 0 ? Math.PI : 0)) : 0, lift = w ? Math.max(0, Math.cos(ph + (k > 0 ? Math.PI : 0))) : 0;
+        const sw = f * s * 24, bend = f * lift * 38;
+        const knee = limb(h0, 1.0 * H, sw + bend * .6), foot = limb(knee, 1.05 * H, sw - bend * .6);
         legs.push({ h0, knee, foot, far: k > 0 });
       }
+      if (w) { // keep the planted foot on the ground: the body bobs instead
+        const low = Math.max(...legs.map(l => l.foot[1])), want = hip[1] + .1 + 2.05 * H;
+        bob = want - low; ctx.translate(0, bob);
+      }
+      if (w && p.armSwing !== false) { const a = Math.sin(ph) * 22; p.armL = [p.armL[0] + a, p.armL[1]]; p.armR = [p.armR[0] - a, p.armR[1]]; }
     }
     const drawLeg = lg => {
       cel(ctx, P.capsule(ctx, lg.h0, lg.knee, legR), mul(bot, lg.far ? [.9, .9, .93] : [1, 1, 1]), L, .5);
@@ -146,8 +154,9 @@ export class Flat {
     // the arm on the far side (away from where the character looks) goes behind the body
     const farSide = p.look > .15 ? 'L' : p.look < -.15 ? 'R' : null;
     this._hands = {};
-    const toWorld = q => [x + (q[0] * Math.cos(lean) - (q[1] - hip[1]) * Math.sin(lean) + hip[0]) * sc, y + ((q[0] - hip[0]) * Math.sin(lean) + (q[1] - hip[1]) * Math.cos(lean) + hip[1] - FEET) * sc];
+    const toWorld = q => [x + (q[0] * Math.cos(lean) - (q[1] - hip[1]) * Math.sin(lean) + hip[0]) * sc, y + ((q[0] - hip[0]) * Math.sin(lean) + (q[1] - hip[1]) * Math.cos(lean) + hip[1] - FEET + bob) * sc];
     if (farSide) this._hands[farSide] = toWorld(drawArm(arms[farSide], true));
+    this._headW = toWorld([p.look * .08, 0]); this._sc = sc;
 
     // torso
     const torso = P.trap(ctx, 0, sh, hip[1] + .35, torsoW + .1, hipW, .45);

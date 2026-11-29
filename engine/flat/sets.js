@@ -161,14 +161,37 @@ export function lampRoom(g, t, o = {}) {
   flashFill(ctx, fl * .5);
 }
 
+// a hand lantern hanging from a hand: bail handle, cap, glass with a flame, base; glow around the glass
+export function lantern(ctx, h, s = 1, t = 0) {
+  if (!h) return;
+  ctx.save(); ctx.translate(h[0], h[1]); ctx.scale(s, s); ctx.rotate(Math.sin(t * 3) * .06);
+  ctx.strokeStyle = '#2a2026'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 18, 20, Math.PI, 0); ctx.stroke();
+  ctx.fillStyle = '#2a2026'; ctx.beginPath(); ctx.moveTo(-26, 34); ctx.lineTo(26, 34); ctx.lineTo(16, 18); ctx.lineTo(-16, 18); ctx.fill();
+  ctx.fillStyle = 'rgba(255,226,160,.9)'; ctx.beginPath(); ctx.roundRect(-20, 34, 40, 52, 8); ctx.fill();
+  ctx.fillStyle = '#fff6d8'; ctx.beginPath(); ctx.ellipse(0, 62 - Math.sin(t * 13) * 2, 7, 13, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#2a2026'; ctx.lineWidth = 4; for (const x of [-20, 20]) { ctx.beginPath(); ctx.moveTo(x, 34); ctx.lineTo(x, 86); ctx.stroke(); }
+  ctx.fillStyle = '#2a2026'; ctx.fillRect(-26, 86, 52, 12);
+  ctx.restore();
+  glow(ctx, h[0], h[1] + 60 * s, 520 * s, '#ffb860', .9 * (1 + Math.sin(t * 11) * .04));
+}
+
 function drawWho(g, t, w, L) {
   const pose = Object.assign({ blink: blinkAt(t + (w.seed || 1) * .37, w.seed || 1) }, typeof w.pose === 'function' ? w.pose(t) : w.pose);
-  if (w.talk) pose.mouth = g.mouth(w.talk);
+  if (w.talk) {
+    pose.mouth = g.mouth(w.talk);
+    if (g.inQuote && g.inQuote(w.talk) && w.gesture !== false) { // talking hands and a small head tilt
+      const a = pose.armR || [10, 6], q = Math.sin(t * 3.1) * .5 + Math.sin(t * 1.7) * .5;
+      pose.armR = [a[0] + 35 + q * 18, a[1] + 55 + q * 25]; pose.tilt = (pose.tilt || 0) + Math.sin(t * 2.2) * .05;
+    }
+  }
   if (w.filter) { g.ctx.save(); g.ctx.filter = w.filter; }
   C[w.c].draw(g.ctx, typeof w.x === 'function' ? w.x(t) : w.x, typeof w.y === 'function' ? w.y(t) : w.y, w.sc, pose, w.L || L);
   if (w.filter) g.ctx.restore();
-  if (w.binoc) { const h = C[w.c].hand('R') || [w.x, w.y]; const ctx = g.ctx; ctx.fillStyle = '#1e1e28'; ctx.beginPath(); ctx.roundRect(h[0] - 70, h[1] - 60, 140, 70, 18); ctx.fill(); ctx.fillStyle = '#5a6a8a'; ctx.beginPath(); ctx.arc(h[0] - 35, h[1] - 25, 20, 0, 7); ctx.arc(h[0] + 35, h[1] - 25, 20, 0, 7); ctx.fill(); }
-  if (w.lantern) { const h = C[w.c].hand(w.lantern); const ctx = g.ctx; if (h) { ctx.fillStyle = '#2a2026'; ctx.fillRect(h[0] - 24, h[1] + 10, 48, 12); ctx.fillStyle = '#ffe2a0'; ctx.fillRect(h[0] - 18, h[1] + 22, 36, 50); ctx.fillStyle = '#2a2026'; ctx.fillRect(h[0] - 24, h[1] + 72, 48, 12); glow(ctx, h[0], h[1] + 48, 360, '#ffb860', .9); } }
+  if (w.binoc) { const hd = C[w.c].head(), sc = w.sc, ctx = g.ctx; if (hd) { const bx = hd[0] + (pose.look || 0) * .3 * sc, by = hd[1] + .1 * sc;
+    ctx.fillStyle = '#e8b48e'; for (const k of [-1, 1]) { ctx.beginPath(); ctx.ellipse(bx + k * .55 * sc, by + .18 * sc, .2 * sc, .24 * sc, 0, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#1e1e28'; ctx.beginPath(); ctx.roundRect(bx - .62 * sc, by - .2 * sc, 1.24 * sc, .42 * sc, .12 * sc); ctx.fill();
+    ctx.fillStyle = '#5a6a8a'; for (const k of [-1, 1]) { ctx.beginPath(); ctx.arc(bx + k * .3 * sc, by, .14 * sc, 0, 7); ctx.fill(); } } }
+  if (w.lantern) lantern(g.ctx, C[w.c].hand(w.lantern), w.sc / 150, t);
 }
 
 // ---------------------------------------------------------------- spiral stairs (side view)
@@ -195,12 +218,13 @@ export function stairs(g, t, o = {}) {
   // the climber: feet on the steps
   const step = (x0 + 200) / 70, sy = 1700 - Math.floor(step) * 64 - 4 - (step % 1) * 30;
   const L = o.lantern ? LIGHT.warmR : LIGHT.dark;
-  const pose = { look: .6, legs: 'walk', walk: t * (o.run ? 14 : 8), expr: o.expr || 'focused', lean: -.12, armL: [20, 40], armR: [35, 40], blink: blinkAt(t, 4) };
+  const pose = { look: .6, legs: 'walk', walk: t * (o.run ? 11 : 6.5), expr: o.expr || 'focused', lean: -.1, armL: [12, 20], armR: [18, 14], blink: blinkAt(t, 4) };
   if (o.follow) { const fx = x0 - 230, fs = (fx + 200) / 70, fy = 1700 - Math.floor(fs) * 64 - 4 - (fs % 1) * 30; C[o.follow].draw(ctx, fx, fy, 140, Object.assign({}, pose, { expr: 'scared', walk: pose.walk + 1.5, blink: blinkAt(t, 9) }), L); }
   if (o.c !== 'none') C[o.c || 'stepanych'].draw(ctx, x0, sy, 150, pose, L);
-  if (o.lantern) { const h = C[o.c || 'stepanych'].hand('R'); ctx.fillStyle = '#2a2026'; ctx.fillRect(h[0] - 22, h[1] + 8, 44, 10); ctx.fillStyle = '#ffe2a0'; ctx.fillRect(h[0] - 16, h[1] + 18, 32, 44); glow(ctx, h[0], h[1] + 40, 520, '#ffb860', .9); }
+  if (o.lantern) lantern(ctx, C[o.c || 'stepanych'].hand('R'), 1, t);
   if (o.shadow) { // a shadow climbing on the wall
-    ctx.save(); ctx.globalAlpha = .55; ctx.filter = 'brightness(0)'; C.sergeant.draw(ctx, 420 + t * 60, 1900 - t * 90, 150, { look: .5, legs: 'walk', walk: t * 7, armL: [20, 20], armR: [20, 20] }); ctx.restore();
+    const sx = x0 - 120, ss = (sx + 200) / 70, syy = 1700 - Math.floor(ss) * 64 - 4 - (ss % 1) * 30;
+    ctx.save(); ctx.globalAlpha = .8; ctx.filter = 'brightness(0.08)'; C.sergeant.draw(ctx, sx, syy, 150, { look: .5, legs: 'walk', walk: t * 6, armL: [12, 20], armR: [12, 20] }); ctx.restore();
     cone(ctx, 1000, 1900, 30, 700, 1300, '#dfe8ff', .18, Math.PI * .85);
   }
   ctx.restore();
@@ -232,7 +256,7 @@ export function seaView(g, t, o = {}) {
 function boat(ctx, t, x, y, s, o = {}) {
   const rk = Math.sin(t * 1.8) * .05, by = y + Math.sin(t * 2.2) * 10 * s;
   ctx.save(); ctx.translate(x, by); ctx.rotate(rk); ctx.scale(s, s);
-  for (const cw of o.crew || []) { const c = C[cw.c]; c.draw(ctx, cw.x, cw.y ?? 110, cw.sc || 110, Object.assign({ blink: blinkAt(t, cw.seed || 2) }, cw.pose || {}), cw.L || LIGHT.dark); }
+  for (const cw of o.crew || []) { const c = C[cw.c]; c.draw(ctx, cw.x, cw.y ?? -30, cw.sc || 110, Object.assign({ blink: blinkAt(t, cw.seed || 2) }, cw.pose || {}), cw.L || LIGHT.dark); }
   ctx.fillStyle = o.patrol ? '#d9dde6' : '#3a2c30'; ctx.beginPath(); ctx.moveTo(-320, -90); ctx.lineTo(320, -90); ctx.lineTo(250, 30); ctx.lineTo(-270, 30); ctx.closePath(); ctx.fill();
   ctx.fillStyle = o.patrol ? '#3a5a9a' : '#2a1f24'; ctx.fillRect(-300, -90, 610, 22);
   if (o.patrol) { ctx.fillStyle = '#d9dde6'; ctx.fillRect(-120, -220, 220, 130); ctx.fillStyle = '#7fb0e8'; ctx.fillRect(-100, -200, 180, 50); }
@@ -250,8 +274,8 @@ export function pier(g, t, o = {}) {
   ctx.fillStyle = '#e9e2d8'; ctx.fillRect(845, 760, 30, 160); ctx.fillStyle = '#b4413c'; ctx.fillRect(845, 800, 30, 30); ctx.fillRect(845, 870, 30, 30);
   // boat with Gosha and Marina
   boat(ctx, t, 520 - (o.arrive ? 160 * (1 - ease(t / 3)) : 0), 1460, 1.25, { crew: [
-    { c: 'gosha', x: -180, sc: 85, pose: { look: .3, expr: 'smile', armR: [40, 50], legs: 'sit' }, L: { dir: [.6, -.8], shadow: [.6, .55, .75], skin: [.8, .65, .7], d: .4 } },
-    { c: 'marina', x: 120, sc: 80, pose: { look: -.2, expr: 'neutral', legs: 'sit' }, L: { dir: [.6, -.8], shadow: [.6, .55, .75], skin: [.8, .65, .7], d: .4 } },
+    { c: 'gosha', x: -180, sc: 85, pose: { look: .3, expr: 'smile', armR: [40, 50] }, L: { dir: [.6, -.8], shadow: [.6, .55, .75], skin: [.8, .65, .7], d: .4 } },
+    { c: 'marina', x: 120, sc: 80, pose: { look: -.2, expr: 'neutral' }, L: { dir: [.6, -.8], shadow: [.6, .55, .75], skin: [.8, .65, .7], d: .4 } },
   ] });
   // pier planks in front
   ctx.fillStyle = '#4a3434'; ctx.fillRect(-400, 1760, W + 800, 50); ctx.fillStyle = '#3a2828'; ctx.fillRect(-400, 1810, W + 800, 400);
@@ -354,10 +378,15 @@ export function cableShot(g, t, o = {}) {
   ctx.fillStyle = '#e0904a'; ctx.fillRect(545, 880 - gap, 30, 26); ctx.fillRect(560, 894 + gap, 30, 26);
   if (cut != null && t > cut) { for (let i = 0; i < 12; i++) { const a = rnd(i + Math.floor(t * 12)) * 6.28, r = 20 + rnd(i * 3 + Math.floor(t * 12)) * 70; ctx.fillStyle = '#fff2b0'; ctx.fillRect(570 + Math.cos(a) * r, 900 + Math.sin(a) * r, 5, 5); } glow(ctx, 570, 900, 200, '#ffe08a', .6 * (Math.sin(t * 40) > 0 ? 1 : .4)); }
   // Marina's flashlight from the lower left
-  cone(ctx, 120, 1700, 30, 600, 1200, '#e8f0ff', .22, Math.PI * .78);
-  glow(ctx, 560, 900, 420, '#d8e6ff', .45);
-  // Marina, half in frame
+  // Marina, half in frame, the flashlight in her hand pointed at the cut
   C.marina.draw(ctx, 140, 2600, 260, { look: .55, expr: cut != null && t > cut ? 'surprised' : 'focused', blink: blinkAt(t, 6), armR: [120, -20] }, LIGHT.warmR);
+  const fh = C.marina.hand('R');
+  if (fh) {
+    const ang = Math.atan2(900 - fh[1], 565 - fh[0]);
+    ctx.save(); ctx.translate(fh[0], fh[1]); ctx.rotate(ang); ctx.fillStyle = '#2a2e3e'; ctx.beginPath(); ctx.roundRect(-30, -18, 110, 36, 10); ctx.fill(); ctx.fillStyle = '#dfe8ff'; ctx.fillRect(76, -20, 10, 40); ctx.restore();
+    cone(ctx, fh[0] + Math.cos(ang) * 85, fh[1] + Math.sin(ang) * 85, 30, 380, 900, '#e8f0ff', .2, ang - Math.PI / 2);
+  }
+  glow(ctx, 560, 900, 420, '#d8e6ff', .45);
 }
 export function knife(g, t) {
   const ctx = g.ctx;
@@ -556,7 +585,7 @@ export function choice(g, t, o = {}) {
   if (o.bg === 'corridor') corridorBg(ctx, t, 1); else { vgrad(ctx, [[0, '#121a2e'], [1, '#0c111e']]); }
   const L = o.bg === 'corridor' ? LIGHT.back : LIGHT.warmR;
   C[o.c].draw(ctx, 540, 2300, 250, { look: 0, expr: o.expr, blink: blinkAt(t, 2), armR: [30, 60] }, L);
-  if (o.bg !== 'corridor') { const h = C[o.c].hand('R'); if (h) { ctx.fillStyle = '#ffe2a0'; ctx.fillRect(h[0] - 18, h[1] + 20, 36, 50); glow(ctx, h[0], h[1] + 45, 500, '#ffb860', .9); } }
+  if (o.bg !== 'corridor') lantern(ctx, C[o.c].hand('R'), 1.5, t);
   ctx.fillStyle = 'rgba(8,8,18,.45)'; ctx.fillRect(-500, -500, W + 1000, H + 1000);
   const A = { text: o.A[g.lang], icon: o.A.icon }, B = { text: o.B[g.lang], icon: o.B.icon };
   choiceCards(ctx, t, A, B, g.markIn('optA') ?? 1, g.markIn('optB') ?? 2);
