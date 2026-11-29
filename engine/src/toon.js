@@ -112,6 +112,34 @@ const PROPS = {
   rag(g, x, y, s) { g.save(); g.translate(x, y); g.rotate(.3 * s); g.fillStyle = '#f7f4ee'; g.strokeStyle = PLUM; g.lineWidth = 6; g.lineJoin = 'round';   // a crumpled white rag
     g.beginPath(); g.moveTo(-26, -8); g.quadraticCurveTo(-8, -30, 18, -14); g.quadraticCurveTo(40, 4, 26, 30); g.lineTo(34, 70); g.quadraticCurveTo(14, 60, 4, 76); g.quadraticCurveTo(-6, 50, -24, 58); g.quadraticCurveTo(-20, 30, -34, 14); g.closePath(); g.fill(); g.stroke();
     g.strokeStyle = '#c9c3d6'; g.lineWidth = 4; g.beginPath(); g.moveTo(-10, 6); g.quadraticCurveTo(4, 26, 2, 52); g.moveTo(12, 4); g.quadraticCurveTo(20, 24, 22, 44); g.stroke(); g.restore(); },
+  bell(g, x, y, s) { g.save(); g.translate(x, y); g.strokeStyle = PLUM; g.lineWidth = 6; g.fillStyle = '#7a4a2a';         // a hand bell
+    g.beginPath(); g.roundRect(-6, -40, 12, 36, 5); g.fill(); g.stroke(); g.fillStyle = '#e8b84a';
+    g.beginPath(); g.moveTo(-10, 2); g.quadraticCurveTo(-14, 30, -30, 48); g.lineTo(30, 48); g.quadraticCurveTo(14, 30, 10, 2); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = PLUM; g.beginPath(); g.arc(0, 54, 8, 0, 6.29); g.fill(); g.restore(); },
+  scalpel(g, x, y, s) { g.save(); g.translate(x, y); g.rotate(-.6 * s); g.strokeStyle = PLUM; g.lineWidth = 5; g.fillStyle = '#c8ccd8';
+    g.beginPath(); g.roundRect(-5, -10, 10, 50, 4); g.fill(); g.stroke(); g.fillStyle = '#eef0f6'; g.beginPath(); g.moveTo(-5, -10); g.lineTo(5, -10); g.quadraticCurveTo(8, -40, -4, -52); g.closePath(); g.fill(); g.stroke(); g.restore(); },
+  letter(g, x, y, s) { g.save(); g.translate(x, y); g.rotate(.15 * s); g.fillStyle = '#f4ead2'; g.strokeStyle = PLUM; g.lineWidth = 5;
+    g.beginPath(); g.rect(-34, -70, 68, 90); g.fill(); g.stroke(); g.strokeStyle = '#6a5a7a'; g.lineWidth = 3; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(-24, -56 + k * 13); g.lineTo(22 - (k % 3) * 8, -56 + k * 13); g.stroke(); } g.restore(); },
+  baby(g, x, y, s) { g.save(); g.translate(x - s * 20, y - 20); g.strokeStyle = PLUM; g.lineWidth = 6;          // a swaddled baby held in the arms
+    g.fillStyle = '#f2e6d8'; g.beginPath(); g.ellipse(0, 0, 62, 34, -.25 * s, 0, 6.29); g.fill(); g.stroke();
+    g.fillStyle = '#e8a8b4'; g.beginPath(); g.ellipse(0, 4, 50, 14, -.25 * s, 0, 6.29); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(-s * 44, -14, 24, 0, 6.29); g.fill(); g.stroke();
+    g.fillStyle = PLUM; g.beginPath(); g.arc(-s * 50, -16, 3, 0, 6.29); g.arc(-s * 40, -16, 3, 0, 6.29); g.fill(); g.restore(); },
+  bag(g, x, y, s) { g.save(); g.translate(x, y); g.strokeStyle = PLUM; g.lineWidth = 6; g.fillStyle = '#6a3a2a';         // a doctor's bag
+    g.beginPath(); g.moveTo(-16, 8); g.quadraticCurveTo(0, -18, 16, 8); g.stroke();
+    g.beginPath(); g.roundRect(-46, 8, 92, 62, 14); g.fill(); g.stroke(); g.fillStyle = '#e8b84a'; g.fillRect(-8, 14, 16, 10); g.restore(); },
+  newspaper(g, x, y, s) { g.save(); g.translate(x - s * 30, y - 40); g.strokeStyle = PLUM; g.lineWidth = 6; g.fillStyle = '#efe8d6';      // an open newspaper
+    g.beginPath(); g.rect(-70, -60, 140, 110); g.fill(); g.stroke(); g.beginPath(); g.moveTo(0, -60); g.lineTo(0, 50); g.stroke();
+    g.fillStyle = PLUM; g.fillRect(-60, -50, 120, 14); g.fillStyle = '#7a7088'; for (let k = 0; k < 6; k++) { g.fillRect(-60, -26 + k * 12, 52, 5); g.fillRect(8, -26 + k * 12, 52, 5); }
+    g.strokeStyle = '#8a5a3a'; g.lineWidth = 4; g.beginPath(); g.moveTo(-40, 40); g.lineTo(-28, -10); g.lineTo(-16, 40); g.stroke(); g.restore(); },
+  envelope(g, x, y, s) { g.save(); g.translate(x, y - 10); g.rotate(-.2 * s); g.strokeStyle = PLUM; g.lineWidth = 5; g.fillStyle = '#f2e2b8';       // a fat envelope of banknotes
+    g.beginPath(); g.rect(-44, -26, 88, 52); g.fill(); g.stroke(); g.fillStyle = '#7ab86a'; g.fillRect(-36, -36, 72, 12); g.strokeRect(-36, -36, 72, 12);
+    g.beginPath(); g.moveTo(-44, -26); g.lineTo(0, 4); g.lineTo(44, -26); g.stroke(); g.restore(); },
+  suitcase(g, x, y, s) { g.save(); g.translate(x, y); g.strokeStyle = PLUM; g.lineWidth = 6; g.fillStyle = '#8a4a2a';      // a suitcase, bulging with money
+    g.beginPath(); g.moveTo(-16, 8); g.quadraticCurveTo(0, -14, 16, 8); g.stroke(); g.beginPath(); g.roundRect(-62, 8, 124, 84, 12); g.fill(); g.stroke();
+    g.fillStyle = '#e8b84a'; g.fillRect(-46, 8, 10, 84); g.fillRect(36, 8, 10, 84); g.fillStyle = '#7ab86a'; g.beginPath(); g.moveTo(60, 30); g.lineTo(86, 18); g.lineTo(90, 34); g.lineTo(62, 44); g.closePath(); g.fill(); g.stroke(); g.restore(); },
+  pointer(g, x, y, s) { g.save(); g.translate(x, y); g.rotate(-1.0 * s); g.strokeStyle = PLUM; g.lineWidth = 9; g.beginPath(); g.moveTo(0, 10); g.lineTo(0, -150); g.stroke(); g.strokeStyle = '#c89a5a'; g.lineWidth = 4; g.stroke(); g.restore(); },
+  whistle(g, x, y, s) { g.save(); g.translate(x, y - 8); g.fillStyle = '#c8ccd8'; g.strokeStyle = PLUM; g.lineWidth = 5; g.beginPath(); g.roundRect(-24, -10, 40, 20, 8); g.fill(); g.stroke(); g.restore(); },
   spoon(g, x, y, s) { g.save(); g.translate(x, y); g.rotate(.2 * s); g.strokeStyle = PLUM; g.lineWidth = 6; g.fillStyle = '#a8763e';
     g.beginPath(); g.roundRect(-5, -10, 10, 80, 5); g.fill(); g.stroke(); g.beginPath(); g.ellipse(0, 84, 16, 22, 0, 0, 6.29); g.fill(); g.stroke(); g.restore(); },
 };
@@ -167,6 +195,35 @@ function hat(g, kind, w, h, look, lit) {
     const kx = -lit * w * .5;                           // the knot and its two tails, on the shaded side
     g.fillStyle = shade(col, .9); for (const [a, l] of [[.5, .3], [.95, .26]]) { g.beginPath(); g.moveTo(kx, -h * .36); g.quadraticCurveTo(kx - lit * w * .14, -h * (.36 - l * .5), kx - lit * w * .1 * a * 2, -h * (.36 - l)); g.lineTo(kx - lit * w * .02, -h * (.36 - l * .7)); g.closePath(); g.fill(); g.stroke(); }
     g.beginPath(); g.ellipse(kx, -h * .37, w * .055, h * .05, 0, 0, 6.29); g.fill(); g.stroke();
+  } else if (kind === 'tophat') {                     // a tall silk top hat
+    const col = look.hatColor || '#2e2a44';
+    const crown = () => { g.beginPath(); g.moveTo(-w * .3, -h * .44); g.lineTo(-w * .34, -h * 1.18); g.quadraticCurveTo(0, -h * 1.24, w * .34, -h * 1.18); g.lineTo(w * .3, -h * .44); g.closePath(); };
+    shaded(g, crown, { cx: 0, cy: -h * .8, w: w * .68, h: h * .76 }, shade(col, 1.3), shade(col, .8), { lit, blur: 10, push: .18, lift: .05 });
+    g.strokeStyle = PLUM; crown(); g.stroke();
+    g.fillStyle = look.hatBand || '#8a3a4a'; g.beginPath(); g.rect(-w * .31, -h * .6, w * .62, h * .1); g.fill(); g.stroke();
+    g.fillStyle = shade(col, .9); g.beginPath(); g.ellipse(0, -h * .43, w * .52, h * .07, 0, 0, 6.29); g.fill(); g.stroke();
+  } else if (kind === 'bowler') {                     // a round felt bowler hat
+    const col = look.hatColor || '#3a3040';
+    const dome = () => { g.beginPath(); g.moveTo(-w * .36, -h * .44); g.bezierCurveTo(-w * .38, -h * 1.02, w * .38, -h * 1.02, w * .36, -h * .44); g.closePath(); };
+    shaded(g, dome, { cx: 0, cy: -h * .68, w: w * .76, h: h * .56 }, shade(col, 1.3), shade(col, .8), { lit, blur: 10, push: .16, lift: .1 });
+    g.strokeStyle = PLUM; dome(); g.stroke();
+    g.fillStyle = look.hatBand || shade(col, .6); g.beginPath(); g.rect(-w * .36, -h * .55, w * .72, h * .09); g.fill(); g.stroke();
+    g.fillStyle = shade(col, .95); g.beginPath(); g.ellipse(0, -h * .43, w * .5, h * .065, 0, 0, 6.29); g.fill(); g.stroke();
+  } else if (kind === 'kepi') {                       // a gendarme's kepi: a stiff drum with a peak
+    const col = look.hatColor || '#2a3a7a';
+    const drum = () => { g.beginPath(); g.moveTo(-w * .34, -h * .44); g.lineTo(-w * .3, -h * .92); g.lineTo(w * .3, -h * .92); g.lineTo(w * .34, -h * .44); g.closePath(); };
+    shaded(g, drum, { cx: 0, cy: -h * .68, w: w * .68, h: h * .5 }, shade(col, 1.25), shade(col, .8), { lit, blur: 10, push: .16, lift: .1 });
+    g.strokeStyle = PLUM; drum(); g.stroke();
+    g.fillStyle = '#c8323a'; g.beginPath(); g.rect(-w * .3, -h * .92, w * .6, h * .1); g.fill(); g.stroke();
+    g.fillStyle = '#e8b84a'; g.beginPath(); g.arc(0, -h * .62, w * .045, 0, 6.29); g.fill(); g.stroke();
+    g.fillStyle = PLUM; g.beginPath(); g.moveTo(-w * .36, -h * .44); g.quadraticCurveTo(0, -h * .3, w * .36, -h * .44); g.quadraticCurveTo(0, -h * .38, -w * .36, -h * .44); g.fill(); g.stroke();
+  } else if (kind === 'bonnet' || kind === 'nightcap') {   // a white cap with a frill (midwives) or a soft night cap (mothers)
+    const col = look.hatColor || '#ffffff', frill = kind === 'bonnet';
+    const cap = () => { g.beginPath(); g.moveTo(-w * .54, -h * .2); g.bezierCurveTo(-w * .6, -h * .9, w * .6, -h * .9, w * .54, -h * .2); g.quadraticCurveTo(0, -h * .5, -w * .54, -h * .2); g.closePath(); };
+    shaded(g, cap, { cx: 0, cy: -h * .5, w: w * 1.1, h: h * .6 }, col, look.hatShade || '#d8d2e6', { lit, blur: 12, push: .12, lift: .1 });
+    g.strokeStyle = PLUM; cap(); g.stroke();
+    if (frill) { g.fillStyle = col; for (let k = -4; k <= 4; k++) { g.beginPath(); g.arc(k * w * .12, -h * .37 - Math.cos(k / 4 * 1.2) * h * .05, w * .07, 0, 6.29); g.fill(); g.stroke(); } }
+    else { g.strokeStyle = look.hatTrim || '#e88aa0'; g.lineWidth = 6; g.beginPath(); g.moveTo(-w * .5, -h * .26); g.quadraticCurveTo(0, -h * .52, w * .5, -h * .26); g.stroke(); }
   } else if (kind === 'cook') {                        // a toque: puffy top, straight band
     const o = -h * .1;
     const puff = () => { g.beginPath(); g.moveTo(-w * .3, o - h * .5); g.bezierCurveTo(-w * .62, o - h * .62, -w * .46, o - h * 1.12, -w * .12, o - h * .98);
