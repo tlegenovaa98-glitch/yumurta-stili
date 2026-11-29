@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Thumbnail</title>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script type="module">
+// Vertical cover for Shorts / TikTok, episode 1 (EN): storm lighthouse + scared keeper + big title.
+import * as S from './sets.js';
+const ctx = document.getElementById('out').getContext('2d');
+const g = { ctx, lang: 'en', mouth: () => 0, markIn: () => null };
+window.render = () => {
+  S.exterior(g, .1, { storm: true, beam: 'on' });
+  S.C.stepanych.draw(ctx, 560, 3150, 280, { look: 0, expr: 'scared', sweat: true }, S.LIGHT.warmR);
+  const v = ctx.createLinearGradient(0, 0, 0, 700); v.addColorStop(0, 'rgba(6,8,18,.85)'); v.addColorStop(1, 'rgba(6,8,18,0)');
+  ctx.fillStyle = v; ctx.fillRect(0, 0, 1080, 700);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  const line = (txt, y, px, col) => { ctx.font = `900 ${px}px Montserrat, "DejaVu Sans", sans-serif`; ctx.lineWidth = px * .18; ctx.strokeStyle = '#0b0a12'; ctx.strokeText(txt, 540, y); ctx.fillStyle = col; ctx.fillText(txt, 540, y); };
+  line('WHO TURNED OFF', 230, 88, '#ffffff');
+  line('THE LIGHTHOUSE?', 345, 92, '#ffb347');
+  ctx.fillStyle = '#e8743a'; ctx.beginPath(); ctx.roundRect(390, 450, 300, 70, 35); ctx.fill();
+  ctx.font = '900 40px Montserrat, "DejaVu Sans", sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('PART 1', 540, 487);
+};
+window.__meta = { FPS: 24, DUR: 1 }; window.__ready = true;
+</script>
