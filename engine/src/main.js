@@ -24,6 +24,9 @@ const story = await import(base + 'story.js');
 const words = await (await fetch(base + (story.WORDS || 'voice/words.json'))).json();
 const env = await (await fetch(base + (story.ENV || 'voice/env.json'))).json().catch(() => []);
 const groups = groupWords(words.words);
+// a story may bring its own caption font (e.g. one with Cyrillic): CAPTION = { family, url }
+if (story.CAPTION && story.CAPTION.url) { const ff = new FontFace(story.CAPTION.family, `url(${story.CAPTION.url})`, { weight: '900' }); await ff.load(); document.fonts.add(ff); }
+const capOpts = story.CAPTION ? { font: `"${story.CAPTION.family}", "Segoe UI Black", sans-serif`, ...(story.CAPTION.size ? { size: story.CAPTION.size } : {}) } : undefined;
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(50, W / H, .1, 400);
 const ctx = { THREE, scene, cam, renderer, W, H, words: words.words, env, fps: story.FPS || 30 };
@@ -47,7 +50,7 @@ window.render = (t) => {
     }
     g.globalAlpha = 1;
   }
-  if (!q.has('nocap') && look.captions !== false) drawCaption(g, groups, t, W, H);
+  if (!q.has('nocap') && look.captions !== false) drawCaption(g, groups, t, W, H, capOpts);
   if (story.overlay) story.overlay(g, t, ctx);
 };
 window.__meta = { DUR: story.DUR, FPS: story.FPS || 30, NAME: story.NAME || STORY, W, H, CUES: story.CUES || [] };

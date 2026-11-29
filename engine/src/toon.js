@@ -103,6 +103,15 @@ const PROPS = {
     g.beginPath(); g.roundRect(-14, -60, 28, 120, 12); g.fill(); g.stroke(); g.fillStyle = '#b8323a'; g.fillRect(-14, -4, 28, 9); g.restore(); },
   pen(g, x, y, s) { g.save(); g.translate(x, y); g.rotate(-.7 * s); g.strokeStyle = PLUM; g.lineWidth = 5; g.fillStyle = '#c99a5a';
     g.beginPath(); g.moveTo(-5, -60); g.lineTo(5, -60); g.lineTo(3, 24); g.lineTo(0, 34); g.lineTo(-3, 24); g.closePath(); g.fill(); g.stroke(); g.restore(); },
+  rope(g, x, y, s) { g.save(); g.translate(x, y); g.strokeStyle = PLUM; g.lineWidth = 5;              // a coil of rope held by its loop
+    for (const [r, c] of [[46, '#c9a466'], [36, '#d8b678'], [26, '#c9a466']]) { g.fillStyle = 'rgba(0,0,0,0)'; g.lineWidth = 15; g.strokeStyle = PLUM; g.beginPath(); g.ellipse(0, 52, r, r * .62, 0, 0, 6.29); g.stroke(); g.lineWidth = 9; g.strokeStyle = c; g.stroke(); }
+    g.lineWidth = 15; g.strokeStyle = PLUM; g.beginPath(); g.moveTo(-6, 10); g.quadraticCurveTo(-30 * s, 60, -18 * s, 110); g.stroke(); g.lineWidth = 9; g.strokeStyle = '#d8b678'; g.stroke(); g.restore(); },
+  ingot(g, x, y, s) { g.save(); g.translate(x, y - 8); g.strokeStyle = PLUM; g.lineWidth = 6; g.lineJoin = 'round';       // a dark iron bar held at chest height
+    g.fillStyle = '#4a5068'; g.beginPath(); g.moveTo(-s * 92, -22); g.lineTo(s * 70, -22); g.lineTo(s * 88, 0); g.lineTo(s * 88, 24); g.lineTo(-s * 74, 24); g.lineTo(-s * 92, 2); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#6a7290'; g.beginPath(); g.moveTo(-s * 92, -22); g.lineTo(s * 70, -22); g.lineTo(s * 88, 0); g.lineTo(-s * 74, 0); g.closePath(); g.fill(); g.stroke(); g.restore(); },
+  rag(g, x, y, s) { g.save(); g.translate(x, y); g.rotate(.3 * s); g.fillStyle = '#f7f4ee'; g.strokeStyle = PLUM; g.lineWidth = 6; g.lineJoin = 'round';   // a crumpled white rag
+    g.beginPath(); g.moveTo(-26, -8); g.quadraticCurveTo(-8, -30, 18, -14); g.quadraticCurveTo(40, 4, 26, 30); g.lineTo(34, 70); g.quadraticCurveTo(14, 60, 4, 76); g.quadraticCurveTo(-6, 50, -24, 58); g.quadraticCurveTo(-20, 30, -34, 14); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = '#c9c3d6'; g.lineWidth = 4; g.beginPath(); g.moveTo(-10, 6); g.quadraticCurveTo(4, 26, 2, 52); g.moveTo(12, 4); g.quadraticCurveTo(20, 24, 22, 44); g.stroke(); g.restore(); },
   spoon(g, x, y, s) { g.save(); g.translate(x, y); g.rotate(.2 * s); g.strokeStyle = PLUM; g.lineWidth = 6; g.fillStyle = '#a8763e';
     g.beginPath(); g.roundRect(-5, -10, 10, 80, 5); g.fill(); g.stroke(); g.beginPath(); g.ellipse(0, 84, 16, 22, 0, 0, 6.29); g.fill(); g.stroke(); g.restore(); },
 };
@@ -132,6 +141,32 @@ function hat(g, kind, w, h, look, lit) {
     g.strokeStyle = PLUM; cap(); g.stroke();
     g.fillStyle = shade(col, .62); g.beginPath(); g.roundRect(-w * .48, -h * .47, w * .96, h * .11, 12); g.fill(); g.stroke();
     g.strokeStyle = shade(col, 1.35); g.lineWidth = 3; g.setLineDash([9, 9]); g.beginPath(); g.moveTo(-w * .42, -h * .415); g.lineTo(w * .42, -h * .415); g.stroke(); g.setLineDash([]);
+  } else if (kind === 'tricorn') {                    // a captain's three-cornered hat: brim turned up, a gold edge, a cockade
+    const col = look.hatColor || '#2b2f5a', gold = look.hatTrim || '#e8b84a';
+    const brim = () => { g.beginPath(); g.moveTo(-w * .66, -h * .43);
+      g.bezierCurveTo(-w * .6, -h * .7, -w * .5, -h * .92, -w * .36, -h * .98); g.quadraticCurveTo(0, -h * .8, w * .36, -h * .98);
+      g.bezierCurveTo(w * .5, -h * .92, w * .6, -h * .7, w * .66, -h * .43);
+      g.quadraticCurveTo(w * .3, -h * .5, 0, -h * .39); g.quadraticCurveTo(-w * .3, -h * .5, -w * .66, -h * .43); g.closePath(); };
+    const crown = () => { g.beginPath(); g.ellipse(0, -h * .78, w * .3, h * .26, 0, Math.PI, 0); g.closePath(); };
+    shaded(g, crown, { cx: 0, cy: -h * .78, w: w * .6, h: h * .3 }, shade(col, 1.25), shade(col, .8), { lit, blur: 10, push: .15, lift: .1 });
+    g.strokeStyle = PLUM; crown(); g.stroke();
+    shaded(g, brim, { cx: 0, cy: -h * .66, w: w * 1.32, h: h * .6 }, shade(col, 1.15), shade(col, .72), { lit, blur: 14, push: .12, lift: .12 });
+    g.save(); brim(); g.clip(); g.strokeStyle = gold; g.lineWidth = 11;
+    g.beginPath(); g.moveTo(-w * .7, -h * .46); g.bezierCurveTo(-w * .64, -h * .72, -w * .52, -h * .94, -w * .36, -h * 1.0); g.quadraticCurveTo(0, -h * .82, w * .36, -h * 1.0);
+    g.bezierCurveTo(w * .52, -h * .94, w * .64, -h * .72, w * .7, -h * .46); g.stroke(); g.restore();
+    g.strokeStyle = PLUM; g.lineWidth = OUT - 1; brim(); g.stroke();
+    g.fillStyle = gold; g.lineWidth = 6; g.beginPath(); g.arc(-lit * w * .2, -h * .62, w * .055, 0, 6.29); g.fill(); g.stroke();
+    g.fillStyle = '#fff2c0'; g.beginPath(); g.arc(-lit * w * .2 - w * .012, -h * .632, w * .018, 0, 6.29); g.fill();
+  } else if (kind === 'bandana') {                     // a sailor's knotted head-scarf with white dots
+    const col = look.hatColor || '#c8323a';
+    const cap = () => { g.beginPath(); g.moveTo(-w * .5, -h * .3); g.bezierCurveTo(-w * .52, -h * .78, -w * .2, -h * .98, 0, -h * .98); g.bezierCurveTo(w * .2, -h * .98, w * .52, -h * .78, w * .5, -h * .3);
+      g.quadraticCurveTo(0, -h * .46, -w * .5, -h * .3); g.closePath(); };
+    shaded(g, cap, { cx: 0, cy: -h * .66, w: w, h: h * .66 }, shade(col, 1.1), shade(col, .68), { lit, blur: 12, push: .14, lift: .12 });
+    g.save(); cap(); g.clip(); g.fillStyle = '#f6efe6'; for (let k = 0; k < 14; k++) { g.beginPath(); g.arc(-w * .42 + (k % 5) * w * .21 + (k > 4 && k < 10 ? w * .1 : 0), -h * (.48 + Math.floor(k / 5) * .17), w * .022, 0, 6.29); g.fill(); } g.restore();
+    g.strokeStyle = PLUM; cap(); g.stroke();
+    const kx = -lit * w * .5;                           // the knot and its two tails, on the shaded side
+    g.fillStyle = shade(col, .9); for (const [a, l] of [[.5, .3], [.95, .26]]) { g.beginPath(); g.moveTo(kx, -h * .36); g.quadraticCurveTo(kx - lit * w * .14, -h * (.36 - l * .5), kx - lit * w * .1 * a * 2, -h * (.36 - l)); g.lineTo(kx - lit * w * .02, -h * (.36 - l * .7)); g.closePath(); g.fill(); g.stroke(); }
+    g.beginPath(); g.ellipse(kx, -h * .37, w * .055, h * .05, 0, 0, 6.29); g.fill(); g.stroke();
   } else if (kind === 'cook') {                        // a toque: puffy top, straight band
     const o = -h * .1;
     const puff = () => { g.beginPath(); g.moveTo(-w * .3, o - h * .5); g.bezierCurveTo(-w * .62, o - h * .62, -w * .46, o - h * 1.12, -w * .12, o - h * .98);
@@ -348,6 +383,7 @@ export class Toon {
     shaded(g, bodyPath, bb, cloth, L.clothDark || shade(cloth, .62), { lit, blur: 18, push: .2, lift: .1 });   // the torso's gradient is strong: 1 -> 0.6
     g.save(); bodyPath(); g.clip();
     if (L.pattern === 'stripes') { g.strokeStyle = shade(cloth, .6); g.lineWidth = 6; g.globalAlpha = .55; for (let x = cx - 160; x < cx + 160; x += 24) { g.beginPath(); g.moveTo(x, bodyTop); g.lineTo(x, bodyBot); g.stroke(); } g.globalAlpha = 1; }
+    if (L.pattern === 'hstripes') { g.fillStyle = L.stripe || '#26407c'; for (let y = bodyTop + 30; y < bodyBot; y += 34) g.fillRect(cx - 200, y, 400, 15); }
     if (L.trim) {
       g.fillStyle = L.trim; g.fillRect(cx - 10, bodyTop, 20, bodyBot - bodyTop);
       g.strokeStyle = shade(L.trim, .62); g.lineWidth = 3; g.beginPath(); g.moveTo(cx - 10, bodyTop); g.lineTo(cx - 10, bodyBot); g.moveTo(cx + 10, bodyTop); g.lineTo(cx + 10, bodyBot); g.stroke();
@@ -371,6 +407,11 @@ export class Toon {
     g.restore();
     rimLight(g, bodyPath, bb, p.rim, lit);
     ink(g, bodyPath);
+    if (L.epaulettes) for (const s2 of [-1, 1]) {                                // gold shoulder boards with a fringe
+      const ex = cx + s2 * tw * .44, ey = bodyTop + 14;
+      g.fillStyle = L.epaulettes; g.strokeStyle = PLUM; g.lineWidth = 5; g.beginPath(); g.ellipse(ex, ey, 34, 15, s2 * .25, 0, 6.29); g.fill(); g.stroke();
+      g.strokeStyle = shade(L.epaulettes, .7); g.lineWidth = 4; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(ex + k * 11 + s2 * 6, ey + 12); g.lineTo(ex + k * 12 + s2 * 10, ey + 34); g.stroke(); }
+    }
     // arms (behind the head, over the body)
     const sh = bodyTop + 50;
     const aL = p.armL || [12, 8], aR = p.armR || [12, 8];
