@@ -1,0 +1,905 @@
+{
+ "words": [
+  {
+   "word": "A",
+   "start": 0.0,
+   "end": 0.081
+  },
+  {
+   "word": "night-shift",
+   "start": 0.163,
+   "end": 0.592
+  },
+  {
+   "word": "technician",
+   "start": 0.615,
+   "end": 1.08
+  },
+  {
+   "word": "placed",
+   "start": 1.149,
+   "end": 1.428
+  },
+  {
+   "word": "a",
+   "start": 1.463,
+   "end": 1.498
+  },
+  {
+   "word": "cheap",
+   "start": 1.544,
+   "end": 1.765
+  },
+  {
+   "word": "household",
+   "start": 1.823,
+   "end": 2.241
+  },
+  {
+   "word": "fan",
+   "start": 2.299,
+   "end": 2.543
+  },
+  {
+   "word": "right",
+   "start": 2.612,
+   "end": 2.798
+  },
+  {
+   "word": "in",
+   "start": 2.833,
+   "end": 2.891
+  },
+  {
+   "word": "front",
+   "start": 2.949,
+   "end": 3.135
+  },
+  {
+   "word": "of",
+   "start": 3.17,
+   "end": 3.228
+  },
+  {
+   "word": "a",
+   "start": 3.274,
+   "end": 3.297
+  },
+  {
+   "word": "factory",
+   "start": 3.367,
+   "end": 3.762
+  },
+  {
+   "word": "conveyor",
+   "start": 3.82,
+   "end": 4.226
+  },
+  {
+   "word": "belt",
+   "start": 4.284,
+   "end": 4.551
+  },
+  {
+   "word": "and",
+   "start": 4.865,
+   "end": 5.108
+  },
+  {
+   "word": "saved",
+   "start": 5.178,
+   "end": 5.433
+  },
+  {
+   "word": "the",
+   "start": 5.457,
+   "end": 5.526
+  },
+  {
+   "word": "company",
+   "start": 5.573,
+   "end": 5.933
+  },
+  {
+   "word": "a",
+   "start": 5.979,
+   "end": 6.002
+  },
+  {
+   "word": "million",
+   "start": 6.06,
+   "end": 6.351
+  },
+  {
+   "word": "dollars.",
+   "start": 6.397,
+   "end": 6.966
+  },
+  {
+   "word": "At",
+   "start": 7.628,
+   "end": 7.79
+  },
+  {
+   "word": "first,",
+   "start": 7.86,
+   "end": 8.348
+  },
+  {
+   "word": "the",
+   "start": 8.464,
+   "end": 8.568
+  },
+  {
+   "word": "bosses",
+   "start": 8.626,
+   "end": 8.928
+  },
+  {
+   "word": "thought",
+   "start": 8.975,
+   "end": 9.207
+  },
+  {
+   "word": "he",
+   "start": 9.253,
+   "end": 9.311
+  },
+  {
+   "word": "had",
+   "start": 9.369,
+   "end": 9.474
+  },
+  {
+   "word": "completely",
+   "start": 9.532,
+   "end": 9.996
+  },
+  {
+   "word": "lost",
+   "start": 10.043,
+   "end": 10.275
+  },
+  {
+   "word": "his",
+   "start": 10.321,
+   "end": 10.426
+  },
+  {
+   "word": "mind",
+   "start": 10.484,
+   "end": 10.774
+  },
+  {
+   "word": "and",
+   "start": 11.088,
+   "end": 11.331
+  },
+  {
+   "word": "almost",
+   "start": 11.378,
+   "end": 11.668
+  },
+  {
+   "word": "fired",
+   "start": 11.726,
+   "end": 12.04
+  },
+  {
+   "word": "him",
+   "start": 12.074,
+   "end": 12.167
+  },
+  {
+   "word": "on",
+   "start": 12.214,
+   "end": 12.283
+  },
+  {
+   "word": "the",
+   "start": 12.33,
+   "end": 12.399
+  },
+  {
+   "word": "spot.",
+   "start": 12.445,
+   "end": 12.933
+  },
+  {
+   "word": "A",
+   "start": 13.595,
+   "end": 13.676
+  },
+  {
+   "word": "massive",
+   "start": 13.757,
+   "end": 14.094
+  },
+  {
+   "word": "toothpaste",
+   "start": 14.129,
+   "end": 14.64
+  },
+  {
+   "word": "factory",
+   "start": 14.686,
+   "end": 15.104
+  },
+  {
+   "word": "was",
+   "start": 15.151,
+   "end": 15.267
+  },
+  {
+   "word": "facing",
+   "start": 15.325,
+   "end": 15.65
+  },
+  {
+   "word": "a",
+   "start": 15.708,
+   "end": 15.731
+  },
+  {
+   "word": "huge",
+   "start": 15.801,
+   "end": 16.068
+  },
+  {
+   "word": "problem.",
+   "start": 16.114,
+   "end": 16.66
+  },
+  {
+   "word": "Every",
+   "start": 17.438,
+   "end": 17.67
+  },
+  {
+   "word": "now",
+   "start": 17.716,
+   "end": 17.832
+  },
+  {
+   "word": "and",
+   "start": 17.891,
+   "end": 17.983
+  },
+  {
+   "word": "then,",
+   "start": 18.03,
+   "end": 18.413
+  },
+  {
+   "word": "the",
+   "start": 18.726,
+   "end": 18.843
+  },
+  {
+   "word": "packaging",
+   "start": 18.901,
+   "end": 19.33
+  },
+  {
+   "word": "machine",
+   "start": 19.388,
+   "end": 19.748
+  },
+  {
+   "word": "glitched",
+   "start": 19.795,
+   "end": 20.178
+  },
+  {
+   "word": "and",
+   "start": 20.224,
+   "end": 20.317
+  },
+  {
+   "word": "sealed",
+   "start": 20.387,
+   "end": 20.712
+  },
+  {
+   "word": "completely",
+   "start": 20.77,
+   "end": 21.257
+  },
+  {
+   "word": "empty",
+   "start": 21.304,
+   "end": 21.548
+  },
+  {
+   "word": "cardboard",
+   "start": 21.606,
+   "end": 22.047
+  },
+  {
+   "word": "boxes",
+   "start": 22.093,
+   "end": 22.488
+  },
+  {
+   "word": "with",
+   "start": 22.535,
+   "end": 22.674
+  },
+  {
+   "word": "no",
+   "start": 22.72,
+   "end": 22.825
+  },
+  {
+   "word": "tube",
+   "start": 22.894,
+   "end": 23.173
+  },
+  {
+   "word": "inside.",
+   "start": 23.208,
+   "end": 23.788
+  },
+  {
+   "word": "Angry",
+   "start": 24.566,
+   "end": 24.891
+  },
+  {
+   "word": "customers",
+   "start": 24.949,
+   "end": 25.437
+  },
+  {
+   "word": "were",
+   "start": 25.472,
+   "end": 25.611
+  },
+  {
+   "word": "opening",
+   "start": 25.646,
+   "end": 25.948
+  },
+  {
+   "word": "empty",
+   "start": 25.994,
+   "end": 26.226
+  },
+  {
+   "word": "boxes,",
+   "start": 26.285,
+   "end": 26.924
+  },
+  {
+   "word": "supermarkets",
+   "start": 27.283,
+   "end": 28.038
+  },
+  {
+   "word": "were",
+   "start": 28.073,
+   "end": 28.212
+  },
+  {
+   "word": "slapping",
+   "start": 28.247,
+   "end": 28.619
+  },
+  {
+   "word": "the",
+   "start": 28.665,
+   "end": 28.735
+  },
+  {
+   "word": "company",
+   "start": 28.781,
+   "end": 29.141
+  },
+  {
+   "word": "with",
+   "start": 29.187,
+   "end": 29.327
+  },
+  {
+   "word": "massive",
+   "start": 29.373,
+   "end": 29.71
+  },
+  {
+   "word": "fines,",
+   "start": 29.745,
+   "end": 30.325
+  },
+  {
+   "word": "and",
+   "start": 30.813,
+   "end": 30.964
+  },
+  {
+   "word": "the",
+   "start": 31.01,
+   "end": 31.08
+  },
+  {
+   "word": "brand's",
+   "start": 31.126,
+   "end": 31.428
+  },
+  {
+   "word": "reputation",
+   "start": 31.475,
+   "end": 32.125
+  },
+  {
+   "word": "was",
+   "start": 32.183,
+   "end": 32.311
+  },
+  {
+   "word": "collapsing.",
+   "start": 32.38,
+   "end": 33.065
+  },
+  {
+   "word": "To",
+   "start": 33.646,
+   "end": 33.773
+  },
+  {
+   "word": "fix",
+   "start": 33.843,
+   "end": 34.04
+  },
+  {
+   "word": "the",
+   "start": 34.099,
+   "end": 34.168
+  },
+  {
+   "word": "defect,",
+   "start": 34.226,
+   "end": 34.853
+  },
+  {
+   "word": "management",
+   "start": 35.167,
+   "end": 35.654
+  },
+  {
+   "word": "hired",
+   "start": 35.701,
+   "end": 36.003
+  },
+  {
+   "word": "a",
+   "start": 36.037,
+   "end": 36.061
+  },
+  {
+   "word": "team",
+   "start": 36.119,
+   "end": 36.328
+  },
+  {
+   "word": "of",
+   "start": 36.386,
+   "end": 36.455
+  },
+  {
+   "word": "expensive",
+   "start": 36.525,
+   "end": 37.036
+  },
+  {
+   "word": "engineers.",
+   "start": 37.071,
+   "end": 37.79
+  },
+  {
+   "word": "The",
+   "start": 38.371,
+   "end": 38.499
+  },
+  {
+   "word": "experts",
+   "start": 38.557,
+   "end": 38.986
+  },
+  {
+   "word": "spent",
+   "start": 39.01,
+   "end": 39.277
+  },
+  {
+   "word": "six",
+   "start": 39.335,
+   "end": 39.544
+  },
+  {
+   "word": "months",
+   "start": 39.636,
+   "end": 39.892
+  },
+  {
+   "word": "testing",
+   "start": 39.938,
+   "end": 40.298
+  },
+  {
+   "word": "solutions",
+   "start": 40.356,
+   "end": 40.879
+  },
+  {
+   "word": "and",
+   "start": 40.925,
+   "end": 41.018
+  },
+  {
+   "word": "proposed",
+   "start": 41.076,
+   "end": 41.505
+  },
+  {
+   "word": "installing",
+   "start": 41.563,
+   "end": 42.051
+  },
+  {
+   "word": "high-precision",
+   "start": 42.121,
+   "end": 42.771
+  },
+  {
+   "word": "scales",
+   "start": 42.84,
+   "end": 43.27
+  },
+  {
+   "word": "and",
+   "start": 43.316,
+   "end": 43.398
+  },
+  {
+   "word": "laser",
+   "start": 43.456,
+   "end": 43.746
+  },
+  {
+   "word": "scanners",
+   "start": 43.792,
+   "end": 44.21
+  },
+  {
+   "word": "for",
+   "start": 44.268,
+   "end": 44.396
+  },
+  {
+   "word": "one",
+   "start": 44.466,
+   "end": 44.605
+  },
+  {
+   "word": "million",
+   "start": 44.64,
+   "end": 44.919
+  },
+  {
+   "word": "dollars.",
+   "start": 44.965,
+   "end": 45.534
+  },
+  {
+   "word": "The",
+   "start": 46.312,
+   "end": 46.428
+  },
+  {
+   "word": "factory",
+   "start": 46.486,
+   "end": 46.857
+  },
+  {
+   "word": "was",
+   "start": 46.904,
+   "end": 47.008
+  },
+  {
+   "word": "about",
+   "start": 47.055,
+   "end": 47.275
+  },
+  {
+   "word": "to",
+   "start": 47.31,
+   "end": 47.357
+  },
+  {
+   "word": "take",
+   "start": 47.415,
+   "end": 47.635
+  },
+  {
+   "word": "out",
+   "start": 47.67,
+   "end": 47.798
+  },
+  {
+   "word": "a",
+   "start": 47.833,
+   "end": 47.856
+  },
+  {
+   "word": "massive",
+   "start": 47.914,
+   "end": 48.251
+  },
+  {
+   "word": "loan,",
+   "start": 48.297,
+   "end": 48.75
+  },
+  {
+   "word": "until",
+   "start": 49.168,
+   "end": 49.47
+  },
+  {
+   "word": "a",
+   "start": 49.516,
+   "end": 49.539
+  },
+  {
+   "word": "night-shift",
+   "start": 49.609,
+   "end": 50.085
+  },
+  {
+   "word": "technician",
+   "start": 50.108,
+   "end": 50.584
+  },
+  {
+   "word": "solved",
+   "start": 50.654,
+   "end": 50.944
+  },
+  {
+   "word": "it",
+   "start": 50.979,
+   "end": 51.049
+  },
+  {
+   "word": "for",
+   "start": 51.095,
+   "end": 51.2
+  },
+  {
+   "word": "twenty",
+   "start": 51.246,
+   "end": 51.513
+  },
+  {
+   "word": "bucks.",
+   "start": 51.571,
+   "end": 52.094
+  },
+  {
+   "word": "He",
+   "start": 52.755,
+   "end": 52.871
+  },
+  {
+   "word": "brought",
+   "start": 52.918,
+   "end": 53.138
+  },
+  {
+   "word": "a",
+   "start": 53.173,
+   "end": 53.197
+  },
+  {
+   "word": "desk",
+   "start": 53.255,
+   "end": 53.51
+  },
+  {
+   "word": "fan",
+   "start": 53.591,
+   "end": 53.812
+  },
+  {
+   "word": "from",
+   "start": 53.87,
+   "end": 54.021
+  },
+  {
+   "word": "home",
+   "start": 54.102,
+   "end": 54.334
+  },
+  {
+   "word": "and",
+   "start": 54.369,
+   "end": 54.45
+  },
+  {
+   "word": "pointed",
+   "start": 54.508,
+   "end": 54.833
+  },
+  {
+   "word": "it",
+   "start": 54.88,
+   "end": 54.949
+  },
+  {
+   "word": "straight",
+   "start": 54.996,
+   "end": 55.309
+  },
+  {
+   "word": "at",
+   "start": 55.344,
+   "end": 55.414
+  },
+  {
+   "word": "the",
+   "start": 55.449,
+   "end": 55.518
+  },
+  {
+   "word": "moving",
+   "start": 55.565,
+   "end": 55.82
+  },
+  {
+   "word": "conveyor",
+   "start": 55.867,
+   "end": 56.238
+  },
+  {
+   "word": "belt.",
+   "start": 56.296,
+   "end": 56.679
+  },
+  {
+   "word": "The",
+   "start": 57.457,
+   "end": 57.573
+  },
+  {
+   "word": "heavy",
+   "start": 57.631,
+   "end": 57.829
+  },
+  {
+   "word": "boxes",
+   "start": 57.887,
+   "end": 58.258
+  },
+  {
+   "word": "filled",
+   "start": 58.316,
+   "end": 58.525
+  },
+  {
+   "word": "with",
+   "start": 58.549,
+   "end": 58.665
+  },
+  {
+   "word": "toothpaste",
+   "start": 58.699,
+   "end": 59.222
+  },
+  {
+   "word": "rolled",
+   "start": 59.268,
+   "end": 59.501
+  },
+  {
+   "word": "right",
+   "start": 59.535,
+   "end": 59.698
+  },
+  {
+   "word": "past",
+   "start": 59.744,
+   "end": 60.0
+  },
+  {
+   "word": "the",
+   "start": 60.035,
+   "end": 60.104
+  },
+  {
+   "word": "breeze,",
+   "start": 60.151,
+   "end": 60.615
+  },
+  {
+   "word": "while",
+   "start": 60.975,
+   "end": 61.196
+  },
+  {
+   "word": "the",
+   "start": 61.219,
+   "end": 61.288
+  },
+  {
+   "word": "lightweight",
+   "start": 61.335,
+   "end": 61.753
+  },
+  {
+   "word": "empty",
+   "start": 61.788,
+   "end": 62.02
+  },
+  {
+   "word": "boxes",
+   "start": 62.078,
+   "end": 62.461
+  },
+  {
+   "word": "were",
+   "start": 62.508,
+   "end": 62.647
+  },
+  {
+   "word": "effortlessly",
+   "start": 62.682,
+   "end": 63.251
+  },
+  {
+   "word": "blown",
+   "start": 63.309,
+   "end": 63.552
+  },
+  {
+   "word": "off",
+   "start": 63.599,
+   "end": 63.727
+  },
+  {
+   "word": "the",
+   "start": 63.773,
+   "end": 63.843
+  },
+  {
+   "word": "line",
+   "start": 63.901,
+   "end": 64.145
+  },
+  {
+   "word": "straight",
+   "start": 64.179,
+   "end": 64.481
+  },
+  {
+   "word": "into",
+   "start": 64.516,
+   "end": 64.667
+  },
+  {
+   "word": "the",
+   "start": 64.737,
+   "end": 64.806
+  },
+  {
+   "word": "reject",
+   "start": 64.864,
+   "end": 65.213
+  },
+  {
+   "word": "bin.",
+   "start": 65.271,
+   "end": 65.851
+  }
+ ],
+ "duration": 65.851
+}
