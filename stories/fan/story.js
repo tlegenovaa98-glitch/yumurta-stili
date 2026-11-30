@@ -166,14 +166,14 @@ function buildBath(scene) {
   const tl = painted(tileTex({ a: '#f2f6fa', b: '#c4e0e8', motif: '#3a8aa8', rep: [6, 4] }));
   P(g, 6, 3, 0, 1.5, -2.5, 0, tl); P(g, 6, 3, -3, 1.5, 0, Math.PI / 2, tl);
   B(g, 1.0, .2, .55, .6, .85, -2.2, flat('#f4f4f8')); Cy(g, .1, .12, .75, .6, .38, -2.2, flat('#f4f4f8'));
-  P(g, .9, 1.1, .6, 1.75, -2.47, 0, new THREE.MeshBasicMaterial({ color: HDR(1.05, 1.1, 1.2) })); B(g, 1.0, 1.2, .04, .6, 1.75, -2.49, flat('#e8b84a'));
-  const lampB = B(g, .8, .08, .08, .6, 2.42, -2.4, new THREE.MeshBasicMaterial({ color: HDR(2.6, 2.3, 1.6) })); lampB.userData.noShadow = true;
+  P(g, .9, 1.1, .6, 1.75, -2.47, 0, flat('#b8d4ec'));   // the mirror: pale, not a light (it glared orange) B(g, 1.0, 1.2, .04, .6, 1.75, -2.49, flat('#e8b84a'));
+  const lampB = B(g, .8, .08, .08, .6, 2.42, -2.4, new THREE.MeshBasicMaterial({ color: HDR(1.6, 1.45, 1.15) })); lampB.userData.noShadow = true;
   o.fines = [];
   for (let k = 0; k < 6; k++) { const c = popCard(scene, .42, .52, (c2, w, h) => { c2.fillStyle = D('#f6f0de'); c2.fillRect(0, 0, w, h); c2.fillStyle = D('#8a8098'); for (let i = 0; i < 8; i++) c2.fillRect(70, 120 + i * 60, w - 140, 16); stamp('FINE')(c2, w, h); }); o.fines.push(c); }
   o.chart = popCard(scene, 1.3, 1.0, (c, w, h) => { c.fillStyle = D('#f8f8fa'); c.fillRect(0, 0, w, h); c.strokeStyle = D('#2a1a2c'); c.lineWidth = 12; c.strokeRect(6, 6, w - 12, h - 12); c.strokeStyle = D('#d8202a'); c.lineWidth = 30; c.lineJoin = 'round'; c.beginPath(); c.moveTo(80, 160); c.lineTo(300, 260); c.lineTo(460, 220); c.lineTo(700, 520); c.lineTo(920, 680); c.stroke(); c.fillStyle = D('#d8202a'); c.beginPath(); c.moveTo(960, 720); c.lineTo(860, 700); c.lineTo(930, 620); c.fill(); });
   const Lg = new THREE.Group(); scene.add(Lg);
   Lg.add(new THREE.HemisphereLight('#c8d8ff', '#7a7090', 1.5));
-  const key = pointKey('#ffe0b0', 6, V(x0 + .6, 2.35, -2.2), 8, 1.2); Lg.add(key);
+  const key = pointKey('#ffe0b0', 2.2, V(x0 + .4, 2.3, -1.2), 8, 1.2); Lg.add(key);
   shadows(g);
   Object.assign(o, { L: Lg, extra: [], bg: null, fog: null, keyPos: V(x0 + .6, 2.35, -2.2) });
   return o;
@@ -201,22 +201,22 @@ function cameraPath() {
     K(w('conveyor', 1) - .1, 'factory', [1.6, 1.25, 1.2], [3.6, .95, -.1], 44, { ...whip }),
     K(w('saved') - .1, 'factory', [5.5, 2.6, 5.5], [2.0, 1.4, -.5], 54, { dur: .6, creep: .22 }),
     // scene 2: the director points at the exit, the assistant taps his temple
-    K(T[2] + .1, 'factory', [1.0, 1.6, 3.6], [2.4, 1.4, .8], 50, { ...whip }),
+    K(T[2] + .1, 'factory', [.8, 1.6, 5.6], [3.1, 1.3, .9], 54, { ...whip, creep: .2 }),
     // scene 3: the line by day
     K(T[3] + .1, 'factory', [-11, 3.4, 4.5], [2, .9, -1], 56, { ...whip, creep: .15 }),
     // scene 4: the packing machine, the empty box
-    K(T[4] + .1, 'factory', [-5.2, 1.6, 1.1], [-6, 1.2, 0], 44, { ...whip }),
-    K(w('empty', 1) - .2, 'factory', [-5.45, 1.45, .8], [-6, 1.0, 0], 38, { dur: .5, creep: .32 }),
+    K(T[4] + .1, 'factory', [-4.4, 1.8, 2.2], [-6, 1.15, 0], 46, { ...whip }),
+    K(w('empty', 1) - .2, 'factory', [-5.2, 1.5, 1.2], [-6, 1.0, 0], 40, { dur: .5, creep: .32 }),
     // scene 5: the angry customer, fines, a falling chart
     K(T[5] + .1, 'bath', [.4, 1.5, 1.8], [-.2, 1.4, -1.2], 50, { ...whip }),
     K(w('supermarkets') - .1, 'bath', [.2, 1.6, 2.4], [-.2, 1.7, -1.2], 54, { dur: .5 }),
     // scene 6: the experts before the director's desk
-    K(T[6] + .1, 'office', [2.4, 1.7, 3.6], [-.2, 1.3, -1.6], 52, { ...whip, creep: .2 }),
+    K(T[6] + .1, 'office', [1.2, 1.6, 2.2], [-.1, 1.3, -1.6], 50, { ...whip, creep: .2 }),
     // scene 7: the whiteboard, the million
-    K(T[7] + .1, 'office', [.6, 1.7, 1.6], [3.0, 1.6, -1.0], 48, { dur: .7 }),
+    K(T[7] + .1, 'office', [.3, 1.7, 2.1], [2.6, 1.5, -.8], 50, { dur: .7 }),
     K(w('million', 2) - .3, 'office', [.6, 1.75, 1.3], [3.1, 1.6, -1.0], 48, { dur: .4, creep: .32 }),
     // scene 8: the loan at night; the technician grins with a $20 bill behind
-    K(T[8] + .1, 'factory', [-1.2, 1.45, 4.6], [-2.6, 1.2, 1.9], 48, { ...whip }),
+    K(T[8] + .1, 'factory', [-.6, 1.6, 5.8], [-2.45, 1.25, 1.6], 50, { ...whip }),
     // scene 9: he plugs in the fan
     K(T[9] + .1, 'factory', [5.3, 1.45, 3.9], [3.45, 1.1, .7], 46, { ...whip, drift: .015 }),
     // scenes 10-11: heavy boxes roll past; the empty one flies into the bin
@@ -258,7 +258,7 @@ export function frame(t, ctx) {
   const x = cam.position.x;
   const where = NAMES.slice().reverse().find(n => x >= X[n] - 40) || 'factory';
   for (const s of NAMES) vis(s, s === where);
-  const sec = (() => { let k = 1; for (let i = 1; i <= 12; i++) if (t >= T[i] - .3) k = i; return k; })();
+  const sec = (() => { let k = 1; for (let i = 1; i <= 12; i++) if (t >= T[i] - .05) k = i; return k; })();   // the whip into a scene peaks at T - .05: switch the cast there
   const o = sets[where];
   const night = where === 'factory' && (sec <= 2 || (sec >= 8 && sec <= 11));
   if (where === 'factory') { o.Lday.visible = !night; o.Lnight.visible = night; o.windows.forEach(w2 => w2.material.color.copy(night ? HDR(.45, .55, 1.15) : HDR(1.3, 1.35, 1.55))); o.lamps.forEach(l => l.material.color.copy(night ? HDR(2.8, 2.0, 1.0) : HDR(1.0, .95, .85))); }
@@ -315,7 +315,7 @@ export function frame(t, ctx) {
       if (holding) dyn.armT.set(-1, hand, { sag: .05, tint });
     }
     if (sec === 2) {
-      show('tech', 3.55, 0, 1.55, { expr: 'worried', look: -.6, sweat: 1, blink: bl(1, A('fired')), ...sh }, from, isDir);
+      show('tech', 3.9, 0, .95, { expr: 'worried', look: -.6, sweat: 1, blink: bl(1, A('fired')), ...sh }, from, isDir);
       const yell = t > A('fired') - .3;
       show('director', 2.3, 0, 1.3, { expr: 'angry', look: .5, mouth: yell ? .3 + .7 * Math.abs(Math.sin(t * 14)) : 0, blink: bl(2, A('fired') - .3), armR: yell ? [110, -10] : [40, 60], ...sh }, from, isDir);
       show('assistant', 1.6, 0, .9, { expr: 'smug', look: .5, blink: bl(3, A('lost')), armR: t > A('lost') - .2 ? [150, 118 + Math.sin(t * 16) * 12] : [16, 10], ...sh }, from, isDir);
@@ -323,8 +323,8 @@ export function frame(t, ctx) {
     if (sec === 3) show('tech', -2.0, 0, 1.0, { expr: 'neutral', look: .3, blink: bl(1), ...sh }, from, isDir);
     if (sec === 8) {
       const signK = ramp(t, A('loan') - .2, A('loan') + .4);
-      show('director', -2.4, 0, 2.15, { expr: 'worried', look: .2, lookY: .7, gazeY: 1, blink: bl(2, A('until')), armR: [lerpN(40, 70, signK), 70], propR: 'pen', ...sh }, from, isDir);
-      show('tech', -2.6, 0, .4, { expr: t > A('until') ? 'smug' : 'neutral', look: -.5, blink: bl(1, A('until')), armR: t > A('twenty') - .2 ? [100, 30] : [16, 10], propR: t > A('twenty') - .2 ? 'bill' : undefined, ...sh }, from, isDir);
+      show('director', -2.7, 0, 2.2, { expr: 'worried', look: .2, lookY: .7, gazeY: 1, blink: bl(2, A('until')), armR: [lerpN(40, 70, signK), 70], propR: 'pen', ...sh }, from, isDir);
+      show('tech', -1.9, 0, .6, { expr: t > A('until') ? 'smug' : 'neutral', look: -.5, blink: bl(1, A('until')), armR: t > A('twenty') - .2 ? [100, 30] : [16, 10], propR: t > A('twenty') - .2 ? 'bill' : undefined, ...sh }, from, isDir);
     }
     if (sec === 10 || sec === 11) show('tech', 4.2, 0, 1.4, { expr: 'smug', look: -.6, blink: bl(1), armL: [40, 120], armR: [40, 120], ...sh }, from, isDir);
     if (sec === 12) {
@@ -340,7 +340,8 @@ export function frame(t, ctx) {
     show('director', -.1, 0, -3.0, { expr: sec >= 7 ? (t > A('million', 2) ? 'surprised' : 'focused') : 'neutral', look: sec >= 7 ? .7 : .1, blink: bl(2, A('million', 2)), sweat: sec >= 7 && t > A('million', 2) ? 1 : 0, ...sh }, kp);
     [['expert1', -.9, -1.2], ['expert2', 0, -1.0], ['expert3', .9, -1.3]].forEach(([n, px, pz], i) => {
       const pitch = sec >= 7 && i === 0;
-      show(n, sec >= 7 ? px + 2.4 : px, 0, sec >= 7 ? pz - .2 : pz, { expr: pitch ? 'smug' : 'proud', look: sec >= 7 ? .7 : -.3, blink: bl(10 + i, T[7]), armR: pitch ? [120, 10] : [24, 20], propR: pitch ? 'pointer' : 'bag', propL: i === 1 ? 'scroll' : undefined, armL: i === 1 ? [40, 50] : [16, 10], ...sh }, kp);
+      if (sec >= 7 && !pitch) return;
+      show(n, pitch ? 1.3 : px, 0, pitch ? -1.4 : pz, { expr: pitch ? 'smug' : 'proud', look: sec >= 7 ? .7 : -.3, blink: bl(10 + i, T[7]), armR: pitch ? [120, 10] : [24, 20], propR: pitch ? 'pointer' : 'bag', propL: i === 1 ? 'scroll' : undefined, armL: i === 1 ? [40, 50] : [16, 10], ...sh }, kp);
     });
     look = { ...focusOn(sec >= 7 ? o.boardPos : V(X.office, 1.4, -1.6), 3, 3), sat: 1.15, lift: [.1, .09, .16], bloom: .8, vignette: .22 };
   } else {
@@ -348,7 +349,7 @@ export function frame(t, ctx) {
     const shake = Math.sin(t * 18) * 20;
     show('customer', -.2, 0, -1.2, { expr: 'angry', look: .3, mouth: .4 + .5 * Math.abs(Math.sin(t * 9)), blink: bl(5), armR: [120 + shake, 40], propR: 'tbox', armL: [60, 40], sweat: 0, ...sh }, o.keyPos);
     const fk = t - A('fines');
-    o.fines.forEach((c, i) => { const k2 = fk - i * .12; c.visible = k2 > 0; if (c.visible) { c.position.set(X.bath - .9 + (i % 3) * .9 + Math.sin(i * 3) * .2, 2.8 - k2 * 1.1 % 3, -.3 + (i % 2) * .4); c.rotation.set(0, 0, Math.sin(t * 3 + i) * .4); } });
+    o.fines.forEach((c, i) => { const k2 = fk - i * .12; c.visible = k2 > 0; if (c.visible) { c.position.set(X.bath + [-1.25, 1.0, -1.0, 1.25, -1.35, .9][i], 2.8 - k2 * 1.1 % 3, -.3 + (i % 2) * .4); c.rotation.set(0, 0, Math.sin(t * 3 + i) * .4); } });
     const ck = t - A('reputation'); o.chart.visible = ck > 0;
     if (o.chart.visible) { o.chart.position.set(X.bath + .9, 1.9, -1.0); o.chart.lookAt(cam.position); o.chart.scale.setScalar(.2 + .8 * backOut(ck / .25)); }
     look = { ...focusOn(V(X.bath - .2, 1.4, -1.2), 4, 2.5), sat: 1.18, lift: [.1, .095, .16], bloom: .7, vignette: .2 };
