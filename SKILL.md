@@ -116,6 +116,7 @@ Measured style targets: `STIL_KITABI.md` (summary) and `analiz/` (seven reports,
    - Effects sit about 11 dB under the voice.
    - Loudnorm to -14 LUFS, TP -2.3.
 9. **Final.** `node render.mjs <story>` writes `out/<name>.mp4` (1080×1920, crf 16, AAC 256k).
+   - Russian shorts: always finish with the background tune: `bash tools/fon.sh out/<name>.mp4 out/<name>_music.mp4` (`engine/audio/music/fon.mp3`, about 11 dB under the voice, ducked while it speaks, cut to the video's length).
 
 ## Gotchas (all hit while making İs Odası)
 

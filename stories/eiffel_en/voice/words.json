@@ -1,0 +1,1010 @@
+{
+ "words": [
+  {
+   "word": "This",
+   "start": 0.0,
+   "end": 0.209
+  },
+  {
+   "word": "con",
+   "start": 0.279,
+   "end": 0.43
+  },
+  {
+   "word": "man",
+   "start": 0.499,
+   "end": 0.685
+  },
+  {
+   "word": "sold",
+   "start": 0.755,
+   "end": 0.975
+  },
+  {
+   "word": "the",
+   "start": 0.998,
+   "end": 1.068
+  },
+  {
+   "word": "Eiffel",
+   "start": 1.126,
+   "end": 1.405
+  },
+  {
+   "word": "Tower.",
+   "start": 1.474,
+   "end": 1.974
+  },
+  {
+   "word": "And",
+   "start": 2.334,
+   "end": 2.485
+  },
+  {
+   "word": "the",
+   "start": 2.519,
+   "end": 2.589
+  },
+  {
+   "word": "buyer",
+   "start": 2.647,
+   "end": 2.914
+  },
+  {
+   "word": "even",
+   "start": 2.961,
+   "end": 3.158
+  },
+  {
+   "word": "paid",
+   "start": 3.228,
+   "end": 3.413
+  },
+  {
+   "word": "him",
+   "start": 3.448,
+   "end": 3.541
+  },
+  {
+   "word": "a",
+   "start": 3.587,
+   "end": 3.611
+  },
+  {
+   "word": "bribe.",
+   "start": 3.657,
+   "end": 4.18
+  },
+  {
+   "word": "Paris,",
+   "start": 4.957,
+   "end": 5.584
+  },
+  {
+   "word": "1925.",
+   "start": 5.724,
+   "end": 6.931
+  },
+  {
+   "word": "Victor",
+   "start": 7.709,
+   "end": 8.034
+  },
+  {
+   "word": "Lustig",
+   "start": 8.081,
+   "end": 8.452
+  },
+  {
+   "word": "reads",
+   "start": 8.522,
+   "end": 8.719
+  },
+  {
+   "word": "in",
+   "start": 8.754,
+   "end": 8.824
+  },
+  {
+   "word": "the",
+   "start": 8.858,
+   "end": 8.928
+  },
+  {
+   "word": "paper:",
+   "start": 8.975,
+   "end": 9.52
+  },
+  {
+   "word": "the",
+   "start": 10.008,
+   "end": 10.124
+  },
+  {
+   "word": "tower",
+   "start": 10.182,
+   "end": 10.484
+  },
+  {
+   "word": "is",
+   "start": 10.542,
+   "end": 10.623
+  },
+  {
+   "word": "rusting,",
+   "start": 10.693,
+   "end": 11.285
+  },
+  {
+   "word": "and",
+   "start": 11.401,
+   "end": 11.552
+  },
+  {
+   "word": "repairs",
+   "start": 11.622,
+   "end": 12.028
+  },
+  {
+   "word": "cost",
+   "start": 12.098,
+   "end": 12.33
+  },
+  {
+   "word": "a",
+   "start": 12.376,
+   "end": 12.399
+  },
+  {
+   "word": "fortune.",
+   "start": 12.469,
+   "end": 13.038
+  },
+  {
+   "word": "And",
+   "start": 13.456,
+   "end": 13.619
+  },
+  {
+   "word": "he",
+   "start": 13.665,
+   "end": 13.723
+  },
+  {
+   "word": "gets",
+   "start": 13.781,
+   "end": 13.99
+  },
+  {
+   "word": "an",
+   "start": 14.036,
+   "end": 14.106
+  },
+  {
+   "word": "idea.",
+   "start": 14.164,
+   "end": 14.687
+  },
+  {
+   "word": "He",
+   "start": 15.464,
+   "end": 15.604
+  },
+  {
+   "word": "prints",
+   "start": 15.673,
+   "end": 15.964
+  },
+  {
+   "word": "fake",
+   "start": 16.045,
+   "end": 16.3
+  },
+  {
+   "word": "government",
+   "start": 16.346,
+   "end": 16.764
+  },
+  {
+   "word": "letterheads",
+   "start": 16.822,
+   "end": 17.322
+  },
+  {
+   "word": "and",
+   "start": 17.357,
+   "end": 17.449
+  },
+  {
+   "word": "invites",
+   "start": 17.507,
+   "end": 17.879
+  },
+  {
+   "word": "scrap",
+   "start": 17.902,
+   "end": 18.216
+  },
+  {
+   "word": "metal",
+   "start": 18.285,
+   "end": 18.506
+  },
+  {
+   "word": "dealers",
+   "start": 18.564,
+   "end": 18.877
+  },
+  {
+   "word": "to",
+   "start": 18.924,
+   "end": 19.005
+  },
+  {
+   "word": "a",
+   "start": 19.075,
+   "end": 19.098
+  },
+  {
+   "word": "luxury",
+   "start": 19.144,
+   "end": 19.528
+  },
+  {
+   "word": "hotel.",
+   "start": 19.586,
+   "end": 20.12
+  },
+  {
+   "word": "\"Gentlemen,",
+   "start": 20.898,
+   "end": 21.733
+  },
+  {
+   "word": "this",
+   "start": 21.896,
+   "end": 22.07
+  },
+  {
+   "word": "is",
+   "start": 22.117,
+   "end": 22.198
+  },
+  {
+   "word": "a",
+   "start": 22.244,
+   "end": 22.268
+  },
+  {
+   "word": "state",
+   "start": 22.314,
+   "end": 22.604
+  },
+  {
+   "word": "secret.",
+   "start": 22.639,
+   "end": 23.185
+  },
+  {
+   "word": "The",
+   "start": 23.498,
+   "end": 23.614
+  },
+  {
+   "word": "tower",
+   "start": 23.672,
+   "end": 23.928
+  },
+  {
+   "word": "will",
+   "start": 23.974,
+   "end": 24.125
+  },
+  {
+   "word": "be",
+   "start": 24.172,
+   "end": 24.241
+  },
+  {
+   "word": "torn",
+   "start": 24.276,
+   "end": 24.508
+  },
+  {
+   "word": "down,",
+   "start": 24.566,
+   "end": 24.973
+  },
+  {
+   "word": "and",
+   "start": 25.054,
+   "end": 25.205
+  },
+  {
+   "word": "the",
+   "start": 25.251,
+   "end": 25.321
+  },
+  {
+   "word": "metal",
+   "start": 25.356,
+   "end": 25.576
+  },
+  {
+   "word": "goes",
+   "start": 25.634,
+   "end": 25.843
+  },
+  {
+   "word": "to",
+   "start": 25.89,
+   "end": 25.959
+  },
+  {
+   "word": "the",
+   "start": 26.018,
+   "end": 26.087
+  },
+  {
+   "word": "highest",
+   "start": 26.145,
+   "end": 26.436
+  },
+  {
+   "word": "bidder.\"",
+   "start": 26.505,
+   "end": 26.981
+  },
+  {
+   "word": "One",
+   "start": 28.038,
+   "end": 28.212
+  },
+  {
+   "word": "of",
+   "start": 28.247,
+   "end": 28.305
+  },
+  {
+   "word": "them,",
+   "start": 28.363,
+   "end": 28.676
+  },
+  {
+   "word": "André",
+   "start": 28.816,
+   "end": 29.164
+  },
+  {
+   "word": "Poisson,",
+   "start": 29.234,
+   "end": 29.849
+  },
+  {
+   "word": "dreamed",
+   "start": 30.162,
+   "end": 30.476
+  },
+  {
+   "word": "of",
+   "start": 30.511,
+   "end": 30.569
+  },
+  {
+   "word": "joining",
+   "start": 30.638,
+   "end": 30.952
+  },
+  {
+   "word": "high",
+   "start": 31.022,
+   "end": 31.184
+  },
+  {
+   "word": "society.",
+   "start": 31.231,
+   "end": 31.997
+  },
+  {
+   "word": "But",
+   "start": 32.415,
+   "end": 32.589
+  },
+  {
+   "word": "something",
+   "start": 32.636,
+   "end": 32.961
+  },
+  {
+   "word": "felt",
+   "start": 33.03,
+   "end": 33.228
+  },
+  {
+   "word": "off",
+   "start": 33.263,
+   "end": 33.39
+  },
+  {
+   "word": "to",
+   "start": 33.437,
+   "end": 33.506
+  },
+  {
+   "word": "him.",
+   "start": 33.576,
+   "end": 33.89
+  },
+  {
+   "word": "So",
+   "start": 34.203,
+   "end": 34.366
+  },
+  {
+   "word": "Lustig",
+   "start": 34.424,
+   "end": 34.76
+  },
+  {
+   "word": "made",
+   "start": 34.807,
+   "end": 34.969
+  },
+  {
+   "word": "a",
+   "start": 34.992,
+   "end": 35.016
+  },
+  {
+   "word": "brilliant",
+   "start": 35.062,
+   "end": 35.41
+  },
+  {
+   "word": "move:",
+   "start": 35.457,
+   "end": 35.875
+  },
+  {
+   "word": "he",
+   "start": 36.235,
+   "end": 36.316
+  },
+  {
+   "word": "asked",
+   "start": 36.374,
+   "end": 36.595
+  },
+  {
+   "word": "him",
+   "start": 36.629,
+   "end": 36.722
+  },
+  {
+   "word": "for",
+   "start": 36.78,
+   "end": 36.908
+  },
+  {
+   "word": "a",
+   "start": 36.955,
+   "end": 36.978
+  },
+  {
+   "word": "bribe.",
+   "start": 37.024,
+   "end": 37.558
+  },
+  {
+   "word": "You",
+   "start": 38.336,
+   "end": 38.452
+  },
+  {
+   "word": "see,",
+   "start": 38.51,
+   "end": 38.684
+  },
+  {
+   "word": "Poisson's",
+   "start": 38.719,
+   "end": 39.149
+  },
+  {
+   "word": "logic",
+   "start": 39.207,
+   "end": 39.486
+  },
+  {
+   "word": "was",
+   "start": 39.532,
+   "end": 39.648
+  },
+  {
+   "word": "simple:",
+   "start": 39.695,
+   "end": 40.171
+  },
+  {
+   "word": "if",
+   "start": 40.438,
+   "end": 40.577
+  },
+  {
+   "word": "an",
+   "start": 40.635,
+   "end": 40.693
+  },
+  {
+   "word": "official",
+   "start": 40.728,
+   "end": 41.076
+  },
+  {
+   "word": "takes",
+   "start": 41.134,
+   "end": 41.366
+  },
+  {
+   "word": "bribes,",
+   "start": 41.424,
+   "end": 41.784
+  },
+  {
+   "word": "he",
+   "start": 41.808,
+   "end": 41.866
+  },
+  {
+   "word": "must",
+   "start": 41.924,
+   "end": 42.098
+  },
+  {
+   "word": "be",
+   "start": 42.144,
+   "end": 42.237
+  },
+  {
+   "word": "real.",
+   "start": 42.295,
+   "end": 42.702
+  },
+  {
+   "word": "It's",
+   "start": 43.061,
+   "end": 43.27
+  },
+  {
+   "word": "like",
+   "start": 43.317,
+   "end": 43.503
+  },
+  {
+   "word": "a",
+   "start": 43.526,
+   "end": 43.549
+  },
+  {
+   "word": "market",
+   "start": 43.607,
+   "end": 43.921
+  },
+  {
+   "word": "seller",
+   "start": 43.967,
+   "end": 44.234
+  },
+  {
+   "word": "who",
+   "start": 44.269,
+   "end": 44.373
+  },
+  {
+   "word": "haggles:",
+   "start": 44.431,
+   "end": 45.0
+  },
+  {
+   "word": "if",
+   "start": 45.36,
+   "end": 45.511
+  },
+  {
+   "word": "he",
+   "start": 45.569,
+   "end": 45.639
+  },
+  {
+   "word": "haggles,",
+   "start": 45.708,
+   "end": 46.347
+  },
+  {
+   "word": "the",
+   "start": 46.544,
+   "end": 46.66
+  },
+  {
+   "word": "goods",
+   "start": 46.718,
+   "end": 46.927
+  },
+  {
+   "word": "must",
+   "start": 46.985,
+   "end": 47.16
+  },
+  {
+   "word": "be",
+   "start": 47.206,
+   "end": 47.299
+  },
+  {
+   "word": "genuine.",
+   "start": 47.345,
+   "end": 47.937
+  },
+  {
+   "word": "Poisson",
+   "start": 48.355,
+   "end": 48.808
+  },
+  {
+   "word": "paid",
+   "start": 48.878,
+   "end": 49.075
+  },
+  {
+   "word": "for",
+   "start": 49.122,
+   "end": 49.226
+  },
+  {
+   "word": "the",
+   "start": 49.273,
+   "end": 49.342
+  },
+  {
+   "word": "tower,",
+   "start": 49.4,
+   "end": 49.888
+  },
+  {
+   "word": "plus",
+   "start": 50.027,
+   "end": 50.283
+  },
+  {
+   "word": "the",
+   "start": 50.352,
+   "end": 50.422
+  },
+  {
+   "word": "bribe.",
+   "start": 50.468,
+   "end": 50.933
+  },
+  {
+   "word": "That",
+   "start": 51.513,
+   "end": 51.711
+  },
+  {
+   "word": "same",
+   "start": 51.769,
+   "end": 52.013
+  },
+  {
+   "word": "day,",
+   "start": 52.059,
+   "end": 52.477
+  },
+  {
+   "word": "Lustig",
+   "start": 52.709,
+   "end": 53.104
+  },
+  {
+   "word": "left",
+   "start": 53.174,
+   "end": 53.348
+  },
+  {
+   "word": "for",
+   "start": 53.383,
+   "end": 53.499
+  },
+  {
+   "word": "Vienna",
+   "start": 53.557,
+   "end": 53.87
+  },
+  {
+   "word": "with",
+   "start": 53.917,
+   "end": 54.044
+  },
+  {
+   "word": "a",
+   "start": 54.079,
+   "end": 54.114
+  },
+  {
+   "word": "suitcase",
+   "start": 54.16,
+   "end": 54.636
+  },
+  {
+   "word": "of",
+   "start": 54.671,
+   "end": 54.729
+  },
+  {
+   "word": "cash.",
+   "start": 54.811,
+   "end": 55.345
+  },
+  {
+   "word": "And",
+   "start": 56.006,
+   "end": 56.157
+  },
+  {
+   "word": "Poisson",
+   "start": 56.227,
+   "end": 56.657
+  },
+  {
+   "word": "was",
+   "start": 56.715,
+   "end": 56.831
+  },
+  {
+   "word": "so",
+   "start": 56.877,
+   "end": 57.04
+  },
+  {
+   "word": "ashamed,",
+   "start": 57.109,
+   "end": 57.725
+  },
+  {
+   "word": "he",
+   "start": 58.038,
+   "end": 58.131
+  },
+  {
+   "word": "never",
+   "start": 58.201,
+   "end": 58.41
+  },
+  {
+   "word": "even",
+   "start": 58.468,
+   "end": 58.665
+  },
+  {
+   "word": "went",
+   "start": 58.723,
+   "end": 58.897
+  },
+  {
+   "word": "to",
+   "start": 58.932,
+   "end": 59.002
+  },
+  {
+   "word": "the",
+   "start": 59.071,
+   "end": 59.141
+  },
+  {
+   "word": "police.",
+   "start": 59.188,
+   "end": 59.745
+  },
+  {
+   "word": "A",
+   "start": 60.325,
+   "end": 60.395
+  },
+  {
+   "word": "month",
+   "start": 60.476,
+   "end": 60.674
+  },
+  {
+   "word": "later,",
+   "start": 60.743,
+   "end": 61.184
+  },
+  {
+   "word": "Lustig",
+   "start": 61.347,
+   "end": 61.73
+  },
+  {
+   "word": "came",
+   "start": 61.776,
+   "end": 61.974
+  },
+  {
+   "word": "back",
+   "start": 62.02,
+   "end": 62.217
+  },
+  {
+   "word": "and",
+   "start": 62.275,
+   "end": 62.357
+  },
+  {
+   "word": "tried",
+   "start": 62.403,
+   "end": 62.635
+  },
+  {
+   "word": "to",
+   "start": 62.659,
+   "end": 62.717
+  },
+  {
+   "word": "sell",
+   "start": 62.775,
+   "end": 62.949
+  },
+  {
+   "word": "the",
+   "start": 63.007,
+   "end": 63.077
+  },
+  {
+   "word": "tower",
+   "start": 63.123,
+   "end": 63.436
+  },
+  {
+   "word": "again.",
+   "start": 63.494,
+   "end": 63.901
+  },
+  {
+   "word": "But",
+   "start": 64.261,
+   "end": 64.423
+  },
+  {
+   "word": "this",
+   "start": 64.458,
+   "end": 64.597
+  },
+  {
+   "word": "time",
+   "start": 64.655,
+   "end": 64.853
+  },
+  {
+   "word": "the",
+   "start": 64.888,
+   "end": 64.957
+  },
+  {
+   "word": "buyer",
+   "start": 65.015,
+   "end": 65.259
+  },
+  {
+   "word": "went",
+   "start": 65.306,
+   "end": 65.457
+  },
+  {
+   "word": "to",
+   "start": 65.491,
+   "end": 65.549
+  },
+  {
+   "word": "the",
+   "start": 65.619,
+   "end": 65.689
+  },
+  {
+   "word": "police,",
+   "start": 65.735,
+   "end": 66.107
+  },
+  {
+   "word": "and",
+   "start": 66.13,
+   "end": 66.223
+  },
+  {
+   "word": "the",
+   "start": 66.269,
+   "end": 66.339
+  },
+  {
+   "word": "con",
+   "start": 66.385,
+   "end": 66.571
+  },
+  {
+   "word": "man",
+   "start": 66.629,
+   "end": 66.78
+  },
+  {
+   "word": "fled",
+   "start": 66.85,
+   "end": 67.059
+  },
+  {
+   "word": "to",
+   "start": 67.094,
+   "end": 67.163
+  },
+  {
+   "word": "America.",
+   "start": 67.245,
+   "end": 67.86
+  },
+  {
+   "word": "And",
+   "start": 68.278,
+   "end": 68.429
+  },
+  {
+   "word": "the",
+   "start": 68.475,
+   "end": 68.545
+  },
+  {
+   "word": "tower",
+   "start": 68.603,
+   "end": 68.928
+  },
+  {
+   "word": "he",
+   "start": 69.009,
+   "end": 69.102
+  },
+  {
+   "word": "\"tore",
+   "start": 69.137,
+   "end": 69.416
+  },
+  {
+   "word": "down\"",
+   "start": 69.462,
+   "end": 69.683
+  },
+  {
+   "word": "twice",
+   "start": 69.706,
+   "end": 70.101
+  },
+  {
+   "word": "is",
+   "start": 70.135,
+   "end": 70.217
+  },
+  {
+   "word": "still",
+   "start": 70.251,
+   "end": 70.46
+  },
+  {
+   "word": "standing",
+   "start": 70.507,
+   "end": 70.855
+  },
+  {
+   "word": "today.",
+   "start": 70.913,
+   "end": 71.563
+  }
+ ],
+ "duration": 71.563
+}
