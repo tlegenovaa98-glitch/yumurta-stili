@@ -48,12 +48,14 @@ def pad(freq, dur, amp=.08):                     # soft drone: detuned saws, low
 # ------------------------------------------------------------------ score (Hicaz on D, 100 bpm)
 HZ = {'D3': 146.8, 'Eb3': 155.6, 'F#3': 185.0, 'G3': 196.0, 'A3': 220.0, 'Bb3': 233.1, 'C4': 261.6, 'D4': 293.7, 'Eb4': 311.1, 'F#4': 370.0, 'A2': 110.0, 'D2': 73.4}
 music = np.zeros(N)
-beat = 60 / 100
+HEIST = len(sys.argv) > 2 and sys.argv[2] == 'heist'          # a light minor groove instead of the Hicaz score (kuyumcu)
+beat = 60 / (112 if HEIST else 100)
+HZ.update({'E4': 329.6, 'G4': 392.0, 'A4': 440.0, 'E3': 164.8})
 cut = next((c['t'] for c in cues['cues'] if c['type'] == 'cut'), DUR * .6)
 soot = sorted(c['t'] for c in cues['cues'] if c['type'] == 'whoosh')
 t_soot = soot[1] if len(soot) > 1 else cut + 3.6
 t_call = soot[2] if len(soot) > 2 else t_soot + 4.2
-motif = ['D4', 'Eb4', 'F#4', 'Eb4', 'D4', 'C4', 'Bb3', 'A3']
+motif = ['A3', 'C4', 'D4', 'E4', 'D4', 'C4', 'A3', 'G3'] if HEIST else ['D4', 'Eb4', 'F#4', 'Eb4', 'D4', 'C4', 'Bb3', 'A3']
 t = 0.0; k = 0
 while t < DUR - .5:
     sec = 'hall' if t < cut else 'kitchen' if t < t_soot else 'soot' if t < t_call else 'call'
@@ -69,7 +71,7 @@ put(music, 0, pad(HZ['D2'], cut + .3, .07))
 put(music, t_soot, pad(HZ['A2'] * .5, t_call - t_soot + .3, .1))
 put(music, t_call, pad(HZ['D3'], DUR - t_call, .06))
 # final resolve chord
-for f in ('D3', 'A3', 'D4', 'F#4'): put(music, DUR - 1.4, pluck(HZ[f], 1.4, .3), .3)
+for f in (('A3', 'C4', 'E4', 'A4') if HEIST else ('D3', 'A3', 'D4', 'F#4')): put(music, DUR - 1.4, pluck(HZ[f], 1.4, .3), .3)
 
 # ------------------------------------------------------------------ effects
 sfx = np.zeros(N)

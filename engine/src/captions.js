@@ -13,10 +13,10 @@ export function groupWords(words) {
   return out;
 }
 
-export function drawCaption(g, groups, t, W, H, { font = '"Segoe UI Black", "Arial Black", sans-serif', size = 74, y = .70 } = {}) {
+export function drawCaption(g, groups, t, W, H, { font = '"Segoe UI Black", "Inter Black", "Inter", "Arial Black", sans-serif', size = 74, y = .70 } = {}) {
   const c = groups.find(c => t >= c.start - .02 && t < c.until);
   if (!c) return;
-  const text = c.text.replace(/^"|"$/g, '').replace(/"/g, '');
+  const text = c.text.replace(/["«»]/g, '').replace(/[.,;:—-]+$/, '');
   const age = t - c.start, pop = age < .07 ? 1.06 - age / .07 * .06 : 1;
   const s = size * W / 1080 * pop;
   g.save();

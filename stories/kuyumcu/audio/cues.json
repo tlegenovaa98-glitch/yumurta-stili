@@ -1,0 +1,86 @@
+{
+ "DUR": 78.23333333333333,
+ "cues": [
+  {
+   "t": 8.513,
+   "type": "whoosh"
+  },
+  {
+   "t": 28.662,
+   "type": "whoosh"
+  },
+  {
+   "t": 55.813,
+   "type": "whoosh"
+  },
+  {
+   "t": 2.7,
+   "type": "rise",
+   "dur": 0.7
+  },
+  {
+   "t": 3.36,
+   "type": "boom"
+  },
+  {
+   "t": 3.38,
+   "type": "shutters"
+  },
+  {
+   "t": 67.907,
+   "type": "whoosh"
+  },
+  {
+   "t": 49.9,
+   "type": "boom"
+  },
+  {
+   "t": 51.2,
+   "type": "boom"
+  },
+  {
+   "t": 52.5,
+   "type": "boom"
+  },
+  {
+   "t": 53.8,
+   "type": "boom"
+  },
+  {
+   "t": 55.05,
+   "type": "boom"
+  },
+  {
+   "t": 70.5,
+   "type": "boom"
+  },
+  {
+   "t": 34.235,
+   "type": "lock"
+  },
+  {
+   "t": 37.475,
+   "type": "scrape",
+   "dur": 0.8
+  },
+  {
+   "t": 77.327,
+   "type": "shimmer"
+  },
+  {
+   "t": 0,
+   "type": "lamps",
+   "dur": 4
+  },
+  {
+   "t": 17.223,
+   "type": "rise",
+   "dur": 0.5
+  },
+  {
+   "t": 33.895,
+   "type": "rise",
+   "dur": 0.3
+  }
+ ]
+}
