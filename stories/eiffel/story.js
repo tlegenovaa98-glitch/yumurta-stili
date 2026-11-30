@@ -149,14 +149,14 @@ function buildOffice(scene) {
   // the desk lamp (key): a green shade over a bright bulb
   Cy(g, .07, .09, .04, -.6, .835, -1.4, flat('#d8a03c')); Cy(g, .015, .015, .35, -.6, 1.0, -1.4, flat('#d8a03c'));
   const shade2 = new THREE.Mesh(new THREE.CylinderGeometry(.08, .2, .12, 20, 1, true), flat('#2f8a5a', { side: THREE.DoubleSide })); shade2.position.set(-.6, 1.2, -1.32); g.add(shade2);
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(.05, 12, 8), new THREE.MeshBasicMaterial({ color: HDR(3.0, 2.4, 1.2) })); bulb.position.set(-.6, 1.15, -1.32); bulb.userData.noShadow = true; g.add(bulb);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(.05, 12, 8), new THREE.MeshBasicMaterial({ color: HDR(2.0, 1.7, 1.0) })); bulb.position.set(-.6, 1.15, -1.32); bulb.userData.noShadow = true; g.add(bulb);
   // a framed map of Paris with the tower circled in red
   P(g, 1.4, 1.0, .6, 2.0, -2.37, 0, new THREE.MeshLambertMaterial({ map: canvasTex(700, 500, (c, w, h) => { c.fillStyle = D('#f2e6c8'); c.fillRect(0, 0, w, h); c.strokeStyle = D('#7aa8d8'); c.lineWidth = 26; c.beginPath(); c.moveTo(0, 300); c.bezierCurveTo(200, 200, 400, 420, w, 260); c.stroke(); c.strokeStyle = D('#b8a68a'); c.lineWidth = 4; for (let k = 0; k < 14; k++) { c.beginPath(); c.moveTo(k * 55, 0); c.lineTo(k * 55 + 80, h); c.stroke(); } c.strokeStyle = D('#c8202a'); c.lineWidth = 10; c.beginPath(); c.arc(300, 260, 45, 0, 6.29); c.stroke(); c.fillStyle = D('#8a5a3a'); c.beginPath(); c.moveTo(285, 280); c.lineTo(300, 225); c.lineTo(315, 280); c.fill(); }) }));
   B(g, 1.5, 1.1, .04, .6, 2.0, -2.39, flat('#8a5a2a'));
   const Lg = new THREE.Group(); scene.add(Lg);
   Lg.add(new THREE.HemisphereLight('#6a7ad8', '#3a2c58', 1.15));
-  const key = pointKey('#ffd090', 6, V(x0 - .6, 1.12, -1.25), 8, 1.2); Lg.add(key);
-  const gl = glow(scene, [x0 - .6, 1.15, -1.3], '#ffd090', .5, .5);
+  const key = pointKey('#ffd090', 3.5, V(x0 - .6, 1.45, -1.25), 8, 1.2); Lg.add(key);   // weaker and higher: at 6 the desk under the shade burnt out to white
+  const gl = glow(scene, [x0 - .6, 1.15, -1.3], '#ffd090', .3, .3);
   shadows(g);
   Object.assign(o, { L: Lg, extra: [gl], bg: null, fog: null, keyPos: V(x0 - .6, 1.12, -1.25) });
   return o;
@@ -321,10 +321,10 @@ function cameraPath() {
     K(T[5] + .1, 'hotel', [3.6, 1.7, 1.6], [1.6, 1.55, -1.2], 48, { dur: .7 }),
     K(w('металл') - .1, 'hotel', [.2, 1.6, 2.4], [-.4, 1.4, -1.6], 50, { dur: .6 }),
     // Poisson: dreams of high society; suspicion
-    K(T[6] + .1, 'hotel', [-.4, 1.5, .9], [-1.0, 1.5, -1.6], 42, { dur: .5 }),
+    K(T[6] + .1, 'hotel', [-.4, 1.5, .6], [-.4, 1.4, -1.6], 40, { dur: .5, drift: 0 }),   // centred on Poisson: the dealers beside him stay out of frame
     // the brilliant move: the bribe
     K(T[7] + .05, 'hotel', [-1.0, 1.5, .5], [-2.6, 1.3, -2.6], 46, { ...whip }),
-    K(w('взятку', 2) - .2, 'hotel', [-1.9, 1.55, -1.2], [-2.6, 1.45, -2.7], 40, { dur: .4 }),
+    K(w('взятку', 2) - .2, 'hotel', [-2.0, 1.5, -.6], [-2.6, 1.4, -2.65], 52, { dur: .4 }),
     // Poisson's logic
     K(T[8] + .1, 'hotel', [-2.0, 1.45, -.7], [-2.9, 1.4, -2.8], 42, { dur: .6, creep: .3 }),
     // the analogy: a market seller haggling
@@ -399,10 +399,10 @@ export function frame(t, ctx) {
     const sh = night ? { lit: 1, shade: NIGHT, rim: { color: '#ffb466', a: .35 } } : { lit: 1, shade: DAY, rim: { color: '#ffc888', a: .35 } };
     const sd = night ? V(-.3, -.6, .7) : o.sunDir;
     if (sec <= 1) {
-      show('lustig', 1.0, 0, -2.6, { expr: 'smug', look: .5, lookY: -.3, blink: bl(1, A('продал')), armR: [110, -20], armL: [16, 10], ...sh }, sd, true);
+      if (t < A('продал') + .1) show('lustig', 1.0, 0, -2.6, { expr: 'smug', look: .5, lookY: -.3, blink: bl(1, A('продал')), armR: [110, -20], armL: [16, 10], ...sh }, sd, true);
       const k = t - (A('продал') + .25); const s = sets.paris.sold;
       if (k > 0 && t < A('покупатель')) { s.visible = true; s.position.set(X.paris + .2, 22, -60); s.lookAt(cam.position); s.scale.setScalar(5 * (.2 + .8 * backOut(k / .2))); }
-    } else if (sec === 2 || sec === 3) {
+    } else if ((sec === 2 && t > A('Люстиг') - .3) || sec === 3) {
       const grin = sec === 3;
       show('lustig', 1.45, .02, -3.55, { expr: grin ? 'smug' : 'focused', look: grin ? .6 : -.2, lookY: grin ? -.1 : .6, gazeY: grin ? 0 : 1, blink: bl(1, T[3]), armL: grin ? [16, 10] : [60, 70], armR: grin ? [120, 100] : [60, 70], propL: grin ? undefined : 'newspaper', lean: grin ? 0 : 0, ...sh }, sd, true);
     } else if (sec === 12) {
@@ -428,7 +428,7 @@ export function frame(t, ctx) {
     const corner = sec <= 1 || sec === 7 || sec === 8 || sec === 10;
     if (pitch) {
       const greed = t > A('металл');
-      show('lustig', 1.9, 0, -.95, { expr: 'smug', look: -.5, blink: bl(1, T[5]), mouth: talk(T[5], T[6] - .3), armR: [120, 10], propR: 'pointer', ...sh }, kp);
+      show('lustig', 2.3, 0, -.95, { expr: 'smug', look: -.5, blink: bl(1, T[5]), mouth: talk(T[5], T[6] - .3), armR: [120, 10], propR: 'pointer', ...sh }, kp);
       [['dealer1', -1.3], ['poisson', -.4], ['dealer2', .45], ['dealer3', 1.2]].forEach(([n, px], i) => {
         const p = n === 'poisson';
         const ex = sec === 6 && p ? (t > A('подозрительным') - .3 ? 'focused' : 'smile') : greed ? (i % 2 ? 'grin' : 'surprised') : 'neutral';
