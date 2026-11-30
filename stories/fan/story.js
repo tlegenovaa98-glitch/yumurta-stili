@@ -98,13 +98,14 @@ function buildFactory(scene) {
   B(bin, .9, .7, .7, 0, .35, 0, flat('#d8323a')); B(bin, .8, .02, .6, 0, .69, 0, flat('#5a1a22'));
   const lbl = P(bin, .7, .18, 0, .45, .36, 0, signMat(400, 100, ['REJECT'], { bg: '#f2e6c8', ink: '#d8202a', frame: '#2a1a2c', size: .7 }));
   o.binTop = V(x0 + 3.25, .72, -1.25);
+  const fly = new THREE.Mesh(new THREE.BoxGeometry(...BOX), boxMats()); fly.castShadow = true; scene.add(fly); o.fly = fly;   // scene 11: the empty box, in slow motion
   // the night-shift desk with the loan papers (scene 8)
   const desk = new THREE.Group(); desk.position.set(-2.4, 0, 2.6); g.add(desk);
   B(desk, 1.2, .06, .6, 0, .76, 0, wood); for (const [dx, dz] of [[-.55, -.25], [.55, -.25], [-.55, .25], [.55, .25]]) B(desk, .05, .76, .05, dx, .38, dz, wood);
   o.loan = P(desk, .3, .4, 0, .8, 0, 0, signMat(300, 400, ['LOAN', '$1,000,000', '______'], { bg: '#f6f0de', ink: '#2a1a2c', frame: '#8a5a2a', size: .7 })); o.loan.rotation.x = -Math.PI / 2;
   // pop cards
   o.million = popCard(scene, 3.2, 1.2, stamp('$1,000,000', '#2f9a4a'));
-  o.wind = [-.2, 0, .2].map((dy, i) => ribbon(scene, [[x0 + 3, 1.08 + dy, .9], [x0 + 3.05, 1.08 + dy * 1.4, .4], [x0 + 3.1, 1.0 + dy, -.2], [x0 + 3.2, .9 + dy, -.9]], { radius: .05 }));
+  o.wind = [-.2, 0, .2].map((dy, i) => ribbon(scene, [[x0 + 3, 1.08 + dy, .9], [x0 + 3.05, 1.08 + dy * 1.4, .4], [x0 + 3.1, 1.0 + dy, -.2], [x0 + 3.2, .9 + dy, -.9]], { radius: .012 }));
   // light: day (sun through the high windows) and night (warm hanging lamps, moonlit windows)
   const Lday = new THREE.Group(); scene.add(Lday);
   Lday.add(new THREE.HemisphereLight('#c8d4ff', '#7a7090', 1.7));
@@ -131,7 +132,7 @@ function drawBoard(T2, k) {
   for (let i = 0; i < 6; i++) { g.strokeRect(120 + i * 140, 360, 80, 60); }
   g.strokeStyle = D('#d8202a'); g.lineWidth = 6; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(200 + i * 190, 140); g.lineTo(160 + i * 190 + 40, 360); g.stroke(); g.fillStyle = D('#d8202a'); g.beginPath(); g.arc(200 + i * 190, 130, 18, 0, 6.29); g.fill(); }
   g.fillStyle = D('#2a1a2c'); g.font = '900 40px "CapFont", sans-serif'; g.fillText('LASER SCANNERS', 90, 90); g.fillText('+ SCALES', 90, 560);
-  if (k > 0) { g.save(); g.translate(720, 560); g.rotate(-.08); const s = .4 + .6 * Math.min(1, k); g.scale(s, s); g.fillStyle = D('#d8202a'); g.font = '900 92px "CapFont", sans-serif'; g.textAlign = 'center'; g.fillText('$1,000,000', 0, 0); g.restore(); }
+  if (k > 0) { g.save(); g.translate(512, 565); g.rotate(-.08); const s = .4 + .6 * Math.min(1, k); g.scale(s, s); g.fillStyle = D('#d8202a'); g.font = '900 92px "CapFont", sans-serif'; g.textAlign = 'center'; g.fillText('$1,000,000', 0, 0); g.restore(); }
   T2.needsUpdate = true;
 }
 function buildOffice(scene) {
@@ -196,7 +197,7 @@ function cameraPath() {
   const whip = { move: 'whip', dur: .3 };
   const keys = [
     // hook: the technician sets the fan before the belt -> the belt full of boxes -> $1,000,000 saved
-    K(0, 'factory', [5.3, 1.45, 3.9], [3.45, 1.1, .7], 46, { creep: .3, drift: .015 }),
+    K(0, 'factory', [5.3, 1.45, 3.9], [3.45, 1.1, .7], 46, { creep: .18, drift: .015 }),
     K(w('conveyor', 1) - .1, 'factory', [1.6, 1.25, 1.2], [3.6, .95, -.1], 44, { ...whip }),
     K(w('saved') - .1, 'factory', [5.5, 2.6, 5.5], [2.0, 1.4, -.5], 54, { dur: .6, creep: .22 }),
     // scene 2: the director points at the exit, the assistant taps his temple
@@ -213,14 +214,14 @@ function cameraPath() {
     K(T[6] + .1, 'office', [2.4, 1.7, 3.6], [-.2, 1.3, -1.6], 52, { ...whip, creep: .2 }),
     // scene 7: the whiteboard, the million
     K(T[7] + .1, 'office', [.6, 1.7, 1.6], [3.0, 1.6, -1.0], 48, { dur: .7 }),
-    K(w('million', 2) - .3, 'office', [1.6, 1.75, .6], [3.2, 1.6, -1.0], 40, { dur: .4, creep: .32 }),
+    K(w('million', 2) - .3, 'office', [.6, 1.75, 1.3], [3.1, 1.6, -1.0], 48, { dur: .4, creep: .32 }),
     // scene 8: the loan at night; the technician grins with a $20 bill behind
     K(T[8] + .1, 'factory', [-1.2, 1.45, 4.6], [-2.6, 1.2, 1.9], 48, { ...whip }),
     // scene 9: he plugs in the fan
     K(T[9] + .1, 'factory', [5.3, 1.45, 3.9], [3.45, 1.1, .7], 46, { ...whip, drift: .015 }),
     // scenes 10-11: heavy boxes roll past; the empty one flies into the bin
     K(T[10] + .1, 'factory', [1.8, 1.25, .9], [3.2, .98, -.2], 42, { ...whip }),
-    K(T[11] - .1, 'factory', [4.6, 1.5, .4], [3.1, .9, -.9], 46, { dur: .5, creep: .2 }),
+    K(T[11] - .1, 'factory', [4.4, 1.45, 1.0], [3.15, .8, -1.0], 52, { dur: .5, creep: .2 }),
     // scene 12: the handshake by day
     K(T[12], 'factory', [5.6, 1.6, 4.6], [2.75, 1.3, 1.2], 46, { ...whip, creep: .1 }),
   ];
@@ -277,7 +278,7 @@ export function frame(t, ctx) {
     // the fan: placed in the hook, switched on in scene 9 and after
     const fanOn = sec >= 9 || (sec <= 2 && t > W('household') + .3);
     f.blades.rotation.z = fanOn ? t * 28 : 0;
-    f.wind.forEach((r, i) => { r.material.uniforms.uT.value = t * 2.2; r.material.uniforms.uOn.value = fanOn && (sec >= 9 || sec <= 2) ? 1 : 0; });
+    f.wind.forEach((r, i) => { r.material.uniforms.uT.value = t * 2.2; r.material.uniforms.uOn.value = sec >= 9 && sec <= 11 ? 1 : 0; });
     const place = sec <= 1 ? ramp(t, 0, W('fan', 1)) : 1;
     f.fan.position.set(3, .12 * (1 - place), 1.05);
     // boxes run along the belt; in scenes 9-12 every empty box is blown off into the bin
@@ -296,6 +297,8 @@ export function frame(t, ctx) {
       EU.set(rx, 0, rz); Q.setFromEuler(EU); M4.compose(V(X.factory + px, py, pz), Q, show2 ? SC : V(0, 0, 0)); f.boxes.setMatrixAt(k, M4);
     }
     f.boxes.instanceMatrix.needsUpdate = true; f.boxes.visible = true;
+    const fu = sec === 11 ? lin(t, A('lightweight'), A('bin') + .2) : -1; f.fly.visible = fu >= 0;
+    if (fu >= 0) { const u = S(fu); f.fly.position.set(X.factory + 2.85 + .3 * u, .955 + BOX[1] / 2 + Math.sin(u * Math.PI) * .45 - u * .2, -1.25 * u); f.fly.rotation.set(u * 4, 0, u * 1.5); }
     // the packing machine's press and the cut-away empty box (scene 4)
     const pr = (t * 1.2) % 1; f.press.position.y = -.25 * Math.sin(pr * Math.PI) ** 2;
     f.cut.visible = sec === 4; f.lid.rotation.x = -1.4 * (1 - ramp(t, W('sealed') - .2, W('sealed') + .4));
@@ -337,7 +340,7 @@ export function frame(t, ctx) {
     show('director', -.1, 0, -3.0, { expr: sec >= 7 ? (t > A('million', 2) ? 'surprised' : 'focused') : 'neutral', look: sec >= 7 ? .7 : .1, blink: bl(2, A('million', 2)), sweat: sec >= 7 && t > A('million', 2) ? 1 : 0, ...sh }, kp);
     [['expert1', -.9, -1.2], ['expert2', 0, -1.0], ['expert3', .9, -1.3]].forEach(([n, px, pz], i) => {
       const pitch = sec >= 7 && i === 0;
-      show(n, sec >= 7 ? px + 1.6 : px, 0, sec >= 7 ? pz + .4 : pz, { expr: pitch ? 'smug' : 'proud', look: sec >= 7 ? .7 : -.3, blink: bl(10 + i, T[7]), armR: pitch ? [120, 10] : [24, 20], propR: pitch ? 'pointer' : 'bag', propL: i === 1 ? 'scroll' : undefined, armL: i === 1 ? [40, 50] : [16, 10], ...sh }, kp);
+      show(n, sec >= 7 ? px + 2.4 : px, 0, sec >= 7 ? pz - .2 : pz, { expr: pitch ? 'smug' : 'proud', look: sec >= 7 ? .7 : -.3, blink: bl(10 + i, T[7]), armR: pitch ? [120, 10] : [24, 20], propR: pitch ? 'pointer' : 'bag', propL: i === 1 ? 'scroll' : undefined, armL: i === 1 ? [40, 50] : [16, 10], ...sh }, kp);
     });
     look = { ...focusOn(sec >= 7 ? o.boardPos : V(X.office, 1.4, -1.6), 3, 3), sat: 1.15, lift: [.1, .09, .16], bloom: .8, vignette: .22 };
   } else {
