@@ -314,7 +314,7 @@ function buildPort(scene) {
   dyn.portSmoke = new Smoke(scene, { color: '#d8d0e0', maxPoints: 400, H: 1920 });
   for (const x of [-2.5, 2.5]) dyn.portSmoke.wisps.push({ n: 60, size: .9, alpha: .4, speed: .12, seed: x, path: (u, t) => [500 + x - u * 5 + Math.sin(u * 6 + t) * .3, 7.6 + u * 4, -5.4 + Math.cos(u * 5) * .3] });
   shadows(g);
-  L.add(new THREE.HemisphereLight('#b4bcff', '#8a6a7a', 2.0));
+  L.add(new THREE.HemisphereLight('#b4bcff', '#8a6a7a', 2.8));
   sunLight(L, '#ffb880', 3.4, [480, 8, -30], [500, 0, 0], 16);
 }
 
@@ -438,11 +438,12 @@ function cameraPath() {
   const t = W;
   const keys = [
     // 1 stadium: the old man with his cane bursts through the tape right at the lens
-    { t: 0, pos: [5.4, .75, 1.4], look: [-2, 1.15, -.2], fov: 46, creep: .3, drift: .04 },
+    { t: 0, pos: [4.4, .8, 1.3], look: [-1.6, 1.15, -.2], fov: 40, creep: .3, drift: .04 },
     { t: t('finished') + 1.5, dur: 1.3, pos: [3.4, 1.0, 3.6], look: [7, 1.1, -.2], fov: 44 },
     // 2 Stockholm 1912: the banner, then down onto the start line
     { t: t('Nineteen') - .02, move: 'cut', pos: [103.5, 3.0, 9.5], look: [100, 4.2, -10], fov: 50, creep: .2 },
     { t: t('Japanese') + .3, dur: 1.1, pos: [102.6, 1.15, 3.6], look: [100, 1.05, 0], fov: 42, creep: .3 },
+    { t: t('life.') + .2, dur: 1.3, pos: [105.4, 1.3, 3.8], look: [106.6, 1.1, 0], fov: 46 },
     // 3 the heat
     { t: t('heat') - .05, move: 'cut', pos: [200.1, 1.25, 4.4], look: [200, 1.55, -6], fov: 50, creep: .28 },
     // 4 into the yard
@@ -450,10 +451,10 @@ function cameraPath() {
     { t: t('stranger\'s') + .2, dur: 1.2, pos: [301.2, 1.6, 2.8], look: [300, 1.4, -6], fov: 44 },
     // 5 juice and the sofa
     { t: t('Kind') - .02, move: 'cut', pos: [400.0, 1.35, 3.6], look: [400.0, 1.0, -1.3], fov: 46, creep: .26 },
-    { t: t('passes') + .1, dur: .9, pos: [400.7, 1.05, 1.5], look: [400.6, .7, -1.8], fov: 44 },
+    { t: t('passes') + .1, dur: .9, pos: [400.4, 1.15, 1.7], look: [400.3, .75, -1.7], fov: 46 },
     // 6 the port at dawn
-    { t: t('Waking') - .02, move: 'cut', pos: [502.0, 1.4, 5.0], look: [500.4, 1.6, -2.5], fov: 48, creep: .25 },
-    { t: t('sails') + .1, dur: 1.0, pos: [503.5, 2.3, 7], look: [501, 2.4, -4], fov: 52 },
+    { t: t('Waking') - .02, move: 'cut', pos: [500.6, 1.3, 4.0], look: [500.5, 1.35, -1.5], fov: 50, creep: .25 },
+    { t: t('sails') + .1, dur: 1.0, pos: [502.6, 1.9, 6.4], look: [501.4, 2.1, -3.5], fov: 54 },
     // 7 the bed in Japan
     { t: t('Luckily') - .02, move: 'cut', pos: [600.3, 1.9, 1.7], look: [600.2, .35, -.6], fov: 46, creep: .3 },
     // 8 the judge and the stopwatch
@@ -489,7 +490,7 @@ export async function setup(ctx) {
   // drawn cards
   const ink = (c, lw) => { c.strokeStyle = PLUM; c.lineWidth = lw; c.lineJoin = c.lineCap = 'round'; };
   dyn.q = card(scene, .5, .7, (c, w, h) => { c.font = `900 ${h * .95}px Inter, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; ink(c, 34); c.strokeText('?', w / 2, h * .52); c.fillStyle = '#e8323c'; c.fillText('?', w / 2, h * .52); });
-  dyn.check = card(scene, .8, .8, (c, w, h) => { c.fillStyle = '#3fbf5a'; c.beginPath(); c.arc(w / 2, h / 2, w * .44, 0, 6.29); c.fill(); ink(c, 22); c.stroke(); c.strokeStyle = '#ffffff'; c.lineWidth = 48; c.lineCap = 'round'; c.beginPath(); c.moveTo(w * .28, h * .52); c.lineTo(w * .44, h * .68); c.lineTo(w * .74, h * .34); c.stroke(); });
+  dyn.check = card(scene, .55, .55, (c, w, h) => { c.fillStyle = '#3fbf5a'; c.beginPath(); c.arc(w / 2, h / 2, w * .44, 0, 6.29); c.fill(); ink(c, 22); c.stroke(); c.strokeStyle = '#ffffff'; c.lineWidth = 48; c.lineCap = 'round'; c.beginPath(); c.moveTo(w * .28, h * .52); c.lineTo(w * .44, h * .68); c.lineTo(w * .74, h * .34); c.stroke(); });
   dyn.zzz = card(scene, .7, .6, (c, w, h) => { c.font = '900 110px Inter, sans-serif'; c.textAlign = 'center'; ink(c, 22); for (const [x, y, s] of [[.25, .85, 1], [.55, .55, .8], [.8, .3, .6]]) { c.save(); c.translate(w * x, h * y); c.scale(s, s); c.strokeText('Z', 0, 0); c.fillStyle = '#ffffff'; c.fillText('Z', 0, 0); c.restore(); } });
   dyn.spiral = card(scene, .5, .3, (c, w, h) => { ink(c, 12); c.beginPath(); for (let a = 0; a < 18; a += .1) { const r = 6 + a * 6.5; c.lineTo(w / 2 + Math.cos(a) * r * 1.6, h / 2 + Math.sin(a) * r * .55); } c.stroke(); });
   dyn.puff = card(scene, .9, .7, (c, w, h) => { c.fillStyle = '#f2eef4'; ink(c, 14); for (const [x, y, r] of [[.3, .55, .22], [.5, .4, .26], [.7, .55, .22], [.5, .65, .2]]) { c.beginPath(); c.arc(w * x, h * y, w * r * .7, 0, 6.29); c.fill(); c.stroke(); } c.fillStyle = '#f2eef4'; for (const [x, y, r] of [[.3, .55, .22], [.5, .4, .26], [.7, .55, .22], [.5, .65, .2]]) { c.beginPath(); c.arc(w * x, h * y, w * r * .7 - 8, 0, 6.29); c.fill(); } });
@@ -544,7 +545,7 @@ export function frame(t, ctx) {
     dyn.tape.forEach(({ p, s }) => { p.rotation.y = -s * Math.min(1.35, k * 5) * (1 - .15 * Math.sin(k * 9) * Math.exp(-k * 3)); p.rotation.x = Math.min(.5, k * 2) * s; });
     if (line(1)) {
       // 0 -> 2.3 s: he runs at the tape (x -7 -> 0) and on past the lens
-      const u = t / A('finished'), px = u < 1 ? mix(-7.5, 0, u) : 0 + (t - A('finished')) * 3.2;
+      const u = t / A('finished'), px = u < 1 ? mix(-4.6, 0, u) : 0 + (t - A('finished')) * 3.2;
       cast.old.show(); cast.old.place(px, 0, -.1, cam, tint);
       cast.old.draw({ expr: t < A('finished') ? 'focused' : 'grin', look: .5, blink: bl(1, A('finished')), ...runArms(0), armR: [40 - 30 * run(0), 50], propR: 'cane', lit: 1, shade: SH, rim: RIM, sweat: t > A('fifty-four') ? .8 : 0 });
       cast.old.castFrom(dyn.sunS.position.clone().sub(dyn.sunS.target.position), true);
@@ -565,7 +566,7 @@ export function frame(t, ctx) {
       if (qk > 0) { dyn.q.visible = true; const sc = .3 + .7 * Math.min(1, qk / .15) + .08 * Math.sin(qk * 20) * Math.exp(-qk * 4); dyn.q.scale.setScalar(sc); dyn.q.position.copy(cast.shizo.toWorld(0, -140)); faceTo(dyn.q, cam); }
       look = { focus: cam.position.distanceTo(V(20.05, 1.05, -2.1)), coc: 5, range: 2.4 };
     } else if (line(12)) {
-      const u = lin(t, A('At'), A('breaks')), px = mix(-3.6, -.05, u) + Math.min(.3, Math.max(0, t - A('breaks')) * 1.2);
+      const u = lin(t, A('At'), A('breaks')), px = mix(-1.7, -.05, u) + Math.min(.3, Math.max(0, t - A('breaks')) * 1.2);
       cast.old.show(); cast.old.place(px, 0, -.1, cam, tint);
       const won = t > A('breaks');
       cast.old.draw({ expr: t < A('smiles') ? 'focused' : won ? 'laugh' : 'grin', look: .4, blink: bl(1, A('smiles'), A('breaks')), ...runArms(0, .6), ...(won ? { armL: [160, -10], armR: [160, -10] } : {}), lit: 1, shade: SH, rim: RIM, laughMarks: won ? .8 : 0 });
@@ -578,7 +579,7 @@ export function frame(t, ctx) {
   } else if (where === 'start') {
     dyn.flags.forEach((f, i) => { const p = f.geometry.attributes.position; for (let k = 0; k < p.count; k++) { const xx = p.getX(k) + 1; p.setZ(k, Math.sin(xx * 3 - t * 6 + i) * .08 * xx); } p.needsUpdate = true; });
     const go = A('starts'), k = Math.max(0, t - go);
-    const runnerX = d => 100 + (k > 0 ? Math.min(8, k * k * 3 + k * 2) : 0) + d;
+    const runnerX = d => 100 + (k > 0 ? Math.min(6.5, k * k * 3 + k * 2) : 0) + d;
     for (const [c, z, d, seed] of [['runA', -1.3, -.15, 4], ['shizo', 0, 0, 3], ['runB', 1.2, .05, 5]]) {
       cast[c].show(); cast[c].place(runnerX(d), 0, z, cam, tint);
       const set = t > A('athlete');
@@ -619,8 +620,8 @@ export function frame(t, ctx) {
     cast.host.show(); cast.host.place(399.45, 0, -1.0, cam, tint);
     cast.host.draw({ expr: f > .5 ? 'surprised' : 'smile', look: .7, blink: bl(7, A('juice,'), out), armR: handed ? [20, 10] : [75, 25], propR: handed ? null : 'glass', armL: [15, 10], lit: -1, shade: SH, rim: { color: '#ffc070', a: .4 } });
     cast.host.castFrom(V(398.2, 1.6, -1.8));
-    cast.shizo.show(); cast.shizo.place(400.55 + f * .35, f * .45, -1.0 - f * .7, cam, tint);
-    cast.shizo.mesh.rotation.z = f * 1.35; cast.shizo.caster.rotation.z = f * 1.35;
+    cast.shizo.show(); cast.shizo.place(400.55 - f * .85, f * .5, -1.0 - f * .7, cam, tint);
+    cast.shizo.mesh.rotation.z = -f * 1.35; cast.shizo.caster.rotation.z = -f * 1.35;
     const drink = handed && f < .3;
     cast.shizo.draw({ expr: f > .4 ? 'neutral' : drink ? 'smile' : 'worried', look: -.7, blink: f > .4 ? 1 : bl(3, A('juice,')), armL: drink ? [150, 30] : [75, 20], propL: handed && f < .5 ? 'glass' : null, armR: [15, 10], sweat: handed ? 0 : .7, lit: -1, shade: SH, rim: { color: '#ffc070', a: .4 } });
     cast.shizo.castFrom(V(398.2, 1.6, -1.8));
@@ -629,7 +630,7 @@ export function frame(t, ctx) {
   } else if (where === 'port') {
     dyn.portSmoke.update(t);
     const u = lin(t, A('Waking'), A('home.') + .4), tip = Math.abs(Math.sin(t * 7));
-    cast.shizo.show(); cast.shizo.place(mix(498.6, 502.8, u), tip * .05, -.6 - u * .5, cam, tint);
+    cast.shizo.show(); cast.shizo.place(mix(499.4, 501.9, u), tip * .05, -.6 - u * .5, cam, tint);
     const ash = t > A('ashamed');
     cast.shizo.draw({ expr: ash ? 'worried' : 'surprised', look: -.8, blink: bl(3, A('ashamed')), blush: ash ? 1 : 0, sweat: ash ? 1 : 0, armL: [60 + tip * 10, 90], armR: [60 + tip * 10, 90], lean: 4, lit: -1, shade: '#e8d8ee', rim: { color: '#ffb080', a: .4 } });
     cast.shizo.castFrom(V(-.6, -.25, .75), true);
@@ -642,7 +643,7 @@ export function frame(t, ctx) {
     cast.shizo.mesh.position.set(599.05, .37, -.62);
     cast.shizo.draw({ expr: 'smile', look: 0, blink: 1, armL: [mix(20, 175, s), 0], armR: [mix(20, 175, s), 0], tilt: s * 6, lit: 1, shade: '#ecdcd8', rim: { color: '#ffc070', a: .4 } });
     const ck = t - A('really');
-    if (ck > 0) { dyn.check.visible = true; dyn.check.scale.setScalar(.2 + .8 * Math.min(1, ck / .15) + .1 * Math.sin(ck * 18) * Math.exp(-ck * 5)); dyn.check.position.set(600.55, 1.0, -1.0); faceTo(dyn.check, cam); }
+    if (ck > 0) { dyn.check.visible = true; dyn.check.scale.setScalar(.2 + .8 * Math.min(1, ck / .15) + .1 * Math.sin(ck * 18) * Math.exp(-ck * 5)); dyn.check.position.set(600.4, .95, -1.0); faceTo(dyn.check, cam); }
     look = { focus: cam.position.distanceTo(V(600, .3, -.6)), coc: 5, range: 1.6, sat: 1.12 };
   } else if (where === 'gamer') {
     drawScreen(t);
