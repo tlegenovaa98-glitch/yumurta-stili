@@ -21,7 +21,7 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new'
   args: [...ROOT_ARGS, '--ignore-gpu-blocklist', ...ANGLE, '--enable-gpu-rasterization', '--hide-scrollbars', '--force-device-scale-factor=1'] });
 const page = await browser.newPage();
 page.on('pageerror', e => console.log('PAGEERROR', e.message));
-page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('CONSOLE', m.text()); });
+page.on('console', m => { if (m.type() === 'error' || m.type() === 'warn') console.log('CONSOLE', m.text()); });
 await page.setViewport({ width: 540, height: 960 });
 await page.goto(`http://127.0.0.1:${port}/engine/index.html?story=${story}&capture=1&scale=${scale}`, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__ready, { timeout: 120000 });

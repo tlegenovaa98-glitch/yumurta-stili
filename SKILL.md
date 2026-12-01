@@ -125,7 +125,14 @@ The same pipeline with R6-style plastic figures instead of egg-heads. Everything
 - `draw({ expr, look, lookY, gazeX, gazeY, brow, blink, mouth, armL:[deg], armR:[deg], legL, legR, lean, tilt, bob, sweat, lit, shade, rim })`. Arms and legs are rigid blocks: only the first angle counts (deg from straight down, + = away from the body). Arms hang from the top outer corner of the torso. No held props, no `Arm3D`: `const r = toon.reach(side, worldPoint, cam)` gives the arm angle `r.a` and where to stand (`r.x`, `r.z`) so the hand lands exactly on the point (the demo's button). Aim at the near half of a surface, or the object hides the hand.
 - Expressions swap on the word: `expr: exprAt(t, [[W('word'), 'angry'], ...])` lands 2 frames early (`lead` 0-3); add the same times to `blinkAt` swaps.
 - World: `brick(w,h,d,color,{x,y,z,studs})`, `blockTree()`, `blockHouse()` (door and windows 5 cm proud), `blockCloud()` (unlit: stays white), `skyDome()`, `studTex()` for the baseplate, `plasticTex()`. Light: one warm sun `SpotLight` (decay 0, shadows) + a blue `HemisphereLight`, so shadows go blue.
+- Town (`engine/src/world.js`, sample `stories/blok-sokak/`): `house({ w, d, h, floors, wall, roof, door, trim, plinth })` (plinth, porch with steps, door with knob and awning, framed glowing windows with sills, stepped studded roof, chimney, gutter and downpipes), `street({ len, width, walk })` (asphalt, markings, a crossing, curbs, studded sidewalks; walk top at y .16), `streetLamp()`, `bench()`, `picketFence({ len, gap })`, `bush()`, `hydrant()`, `tieredTree()`, `skyline()` (far towers and hills: pair it with `scene.fog`). `part(w, h, d, color, { x, y, z, studs })` is a cached brick for your own props.
 - In a cloud container set `CHROME_PATH` (e.g. `/opt/pw-browsers/chromium-*/chrome-linux64/chrome`); `--no-sandbox` is added automatically when running as root.
+
+## Gotchas (brick town)
+
+- **Shadow acne on a long street.** One 4096 shadow map over a 100 m street with bias -.0004 made every house front shadow itself: walls went dark whatever the sun's direction, and turning the shadows off lit them. Use `bias -.002, normalBias .06` for a town-sized sun.
+- **Mid greys go black.** Asphalt painted `#5d6270` showed as near-black navy (no sRGB encode). Paint it `#8b919f`.
+- **Warnings were swallowed.** `render.mjs` now prints `console.warn` too (puppeteer calls it 'warn', not 'warning').
 
 ## Gotchas (all hit while making İs Odası)
 
