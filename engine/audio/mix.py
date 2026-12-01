@@ -1,5 +1,5 @@
 # mix.py — original score + sound effects synthesized with numpy, mixed under the voice.
-#   python mix.py <story_dir>
+#   python mix.py <story_dir> [music_file]   (music_file: use this track instead of the synthesized score)
 # Reads <story>/voice/voice.wav and <story>/audio/cues.json (written by render.mjs), writes <story>/audio/mix.wav
 # (+ music.wav / sfx.wav stems). No samples, no libraries beyond numpy + ffmpeg.
 import sys, json, subprocess, pathlib
@@ -133,6 +133,9 @@ for c in cues['cues']:
         put(sfx, t0, x * np.minimum(1, np.arange(len(x)) / SR / .5), .06)
 
 # ------------------------------------------------------------------ mix: voice on top, music ducked under it
+if len(sys.argv) > 2:                                  # a supplied track replaces the score; fades out over the last 1.5 s
+    music = load(sys.argv[2]); music = np.pad(music, (0, max(0, N - len(music))))[:N]
+    music *= np.clip((DUR - np.arange(N) / SR) / 1.5, 0, 1)
 voice = load(story / 'voice' / 'voice.wav'); voice = np.pad(voice, (0, max(0, N - len(voice))))[:N]
 win = int(.05 * SR); ve = np.sqrt(np.convolve(voice ** 2, np.ones(win) / win, mode='same'))
 active = np.convolve((ve > .02).astype(float), np.ones(int(.25 * SR)) / int(.25 * SR), mode='same')
