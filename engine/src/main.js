@@ -18,12 +18,13 @@ renderer.toneMapping = THREE.NoToneMapping;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;        // post.js refreshes the shadow maps once per frame, in the world pass
 const g = out.getContext('2d');
+const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
 
 const base = `/stories/${STORY}/`;
 const story = await import(base + 'story.js');
 const words = await (await fetch(base + (story.WORDS || 'voice/words.json'))).json();
 const env = await (await fetch(base + (story.ENV || 'voice/env.json'))).json().catch(() => []);
-const groups = groupWords(words.words);
+const groups = groupWords(words.words, story.CAPTION?.single);
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(50, W / H, .1, 400);
 const ctx = { THREE, scene, cam, renderer, W, H, words: words.words, env, fps: story.FPS || 30 };
@@ -47,7 +48,13 @@ window.render = (t) => {
     }
     g.globalAlpha = 1;
   }
-  if (!q.has('nocap') && look.captions !== false) drawCaption(g, groups, t, W, H);
+  if (look.frame) {                    // look.frame = aspect (e.g. .75): a 3:4 picture in the middle, a blurred copy of it fills the bands
+    const ch = Math.min(H, W / look.frame), y0 = (H - ch) / 2;
+    tmp.getContext('2d').drawImage(out, 0, 0);
+    g.filter = `blur(${Math.round(W * .03)}px) brightness(.8)`; g.drawImage(tmp, 0, y0, W, ch, -W * .15, -H * .05, W * 1.3, H * 1.1);
+    g.filter = 'none'; g.drawImage(tmp, 0, y0, W, ch, 0, y0, W, ch);
+  }
+  if (!q.has('nocap') && look.captions !== false) drawCaption(g, groups, t, W, H, story.CAPTION);
   if (story.overlay) story.overlay(g, t, ctx);
 };
 window.__meta = { DUR: story.DUR, FPS: story.FPS || 30, NAME: story.NAME || STORY, W, H, CUES: story.CUES || [] };

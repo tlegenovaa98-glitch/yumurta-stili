@@ -1,11 +1,11 @@
 // captions.js — one word (or a short pair) at a time, synced to the voice (STIL_KITABI §6).
 // White, heavy, dark stroke + soft shadow, centred at 70 % of the height.
-export function groupWords(words) {
+export function groupWords(words, single = false) {          // single: one word per caption, never a pair
   const out = [];
   for (let i = 0; i < words.length; i++) {
     const w = words[i], n = words[i + 1];
     const bare = w.word.replace(/[^\p{L}\p{N}]/gu, '');
-    if (n && bare.length <= 3 && !/[.,:;!?"]$/.test(w.word) && (w.word + ' ' + n.word).length <= 14) {
+    if (!single && n && bare.length <= 3 && !/[.,:;!?"]$/.test(w.word) && (w.word + ' ' + n.word).length <= 14) {
       out.push({ text: w.word + ' ' + n.word, start: w.start, end: n.end }); i++;
     } else out.push({ text: w.word, start: w.start, end: w.end });
   }
@@ -13,7 +13,8 @@ export function groupWords(words) {
   return out;
 }
 
-export function drawCaption(g, groups, t, W, H, { font = '"Segoe UI Black", "Arial Black", sans-serif', size = 74, y = .70 } = {}) {
+// colors: one fill per word, cycling (white, yellow, cyan, green ...); stroke: outline width as a share of the size
+export function drawCaption(g, groups, t, W, H, { font = '"Segoe UI Black", "Arial Black", sans-serif', size = 74, y = .70, colors = ['#ffffff'], stroke = .2 } = {}) {
   const c = groups.find(c => t >= c.start - .02 && t < c.until);
   if (!c) return;
   const text = c.text.replace(/^"|"$/g, '').replace(/"/g, '');
@@ -23,7 +24,7 @@ export function drawCaption(g, groups, t, W, H, { font = '"Segoe UI Black", "Ari
   g.font = `900 ${s}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.lineJoin = 'round'; g.miterLimit = 2;
   g.shadowColor = 'rgba(10,6,20,.55)'; g.shadowBlur = s * .18; g.shadowOffsetY = s * .06;
-  g.strokeStyle = '#140c1c'; g.lineWidth = s * .2; g.strokeText(text, W / 2, H * y);
-  g.shadowColor = 'transparent'; g.fillStyle = '#ffffff'; g.fillText(text, W / 2, H * y);
+  g.strokeStyle = '#140c1c'; g.lineWidth = s * stroke; g.strokeText(text, W / 2, H * y);
+  g.shadowColor = 'transparent'; g.fillStyle = colors[groups.indexOf(c) % colors.length]; g.fillText(text, W / 2, H * y);
   g.restore();
 }

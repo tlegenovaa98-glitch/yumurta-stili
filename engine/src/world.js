@@ -17,9 +17,10 @@ function mat(color, rx = 1, ry = 1, studs = false) {
   if (!MAT.has(k)) MAT.set(k, new THREE.MeshLambertMaterial({ map: studs ? studTex({ base: color, rep: [rx, ry] }) : plasticTex({ base: color, rep: [rx, ry] }) }));
   return MAT.get(k);
 }
+export const WORLD = { studs: true };          // studs: false = smooth modern parts (set before building)
 // a box part: (w, h, d) sitting with its bottom at y, centred at (x, z); studs on top (one stud per 0.5 m)
 export function part(w, h, d, color, { x = 0, y = 0, z = 0, studs = false, basic, rx = 0, rz = 0 } = {}) {
-  const side = basic || mat(color, w / 2, h / 2), front = basic || mat(color, d / 2, h / 2), top = basic || (studs ? mat(color, w / .5, d / .5, true) : mat(color, w / 2, d / 2));
+  const side = basic || mat(color, w / 2, h / 2), front = basic || mat(color, d / 2, h / 2), top = basic || (studs && WORLD.studs ? mat(color, w / .5, d / .5, true) : mat(color, w / 2, d / 2));
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [front, front, top, top, side, side]);
   m.position.set(x, y + h / 2, z); m.rotation.set(rx, 0, rz); m.castShadow = m.receiveShadow = true; return m;
 }

@@ -75,7 +75,7 @@ export class Blocky extends Toon {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.c.width, this.c.height); g.setTransform(R, 0, 0, R, 0, 160 * R);
     g.translate(cx, SOLE); if (p.flip) g.scale(-1, 1); g.rotate((p.lean || 0) * D2R); g.translate(-cx, -SOLE);
     g.lineJoin = 'round'; g.lineCap = 'round';
-    const turn = clamp(p.look || 0, -1, 1), bob = p.bob || 0, lw = L.line ?? 7;
+    const turn = clamp(p.look || 0, -1, 1), bob = p.bob || 0, lw = L.line === 0 ? .001 : (L.line ?? 7);   // line 0: no outline at all (canvas ignores a width of 0)
     const part = (x, y, w, h, col, r, side = 0) => block(g, x, y, w, h, col, { r, lit, side, lw, dark: p.shade, rim: p.rim });
     const r15 = L.body === 'r15', sh = { lit, lw, dark: p.shade, rim: p.rim }, Dm = r6dims(L);
     const ty = (r15 ? TORSO : Dm.ty) + bob, ex = L.edge, hT = r15 ? U : Dm.TW / 2;
@@ -203,7 +203,8 @@ function shape(g, path, b, col, { lit = -1, lw = 7, dark, rim, edge, ink = true,
   g.save(); path(); g.clip();
   extra && extra();
   const gr = g.createLinearGradient(lit < 0 ? b.x : b.x + b.w, b.y, lit < 0 ? b.x + b.w : b.x, b.y + b.h * .5);
-  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.66, 'rgba(255,255,255,0)'); gr.addColorStop(.67, hexA(cool, .42)); gr.addColorStop(1, hexA(cool, .68));
+  if (lw < .01) { gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.35, 'rgba(255,255,255,0)'); gr.addColorStop(1, hexA(cool, .55)); }
+  else { gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.66, 'rgba(255,255,255,0)'); gr.addColorStop(.67, hexA(cool, .42)); gr.addColorStop(1, hexA(cool, .68)); }
   g.fillStyle = gr; g.fillRect(b.x - 20, b.y - 20, b.w + 40, b.h + 40);
   g.fillStyle = 'rgba(255,255,255,.26)'; g.beginPath(); g.roundRect(b.x + (lit < 0 ? b.w * .16 : b.w * (.84 - shine)), b.y + Math.min(b.h * .08, 14), b.w * shine, b.h * .5, b.w * shine / 2); g.fill();   // a vertical shine: round plastic
   if (rim && rim.a) { const g2 = g.createLinearGradient(lit < 0 ? b.x : b.x + b.w, 0, b.x + b.w / 2, 0); g2.addColorStop(0, rim.color); g2.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = rim.a; g.fillStyle = g2; g.fillRect(b.x, b.y, b.w, b.h); g.globalAlpha = 1; }
@@ -222,7 +223,8 @@ function block(g, x, y, w, h, col, { r = 10, lit = -1, side = 0, lw = 7, dark, r
   path(); g.fillStyle = col; g.fill();
   g.save(); path(); g.clip();
   const gr = g.createLinearGradient(lit < 0 ? x : x + w, y, lit < 0 ? x + w : x, y + h * .6);
-  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.7, 'rgba(255,255,255,0)'); gr.addColorStop(.71, hexA(cool, .45)); gr.addColorStop(1, hexA(cool, .7));   // a hard cel edge, then a cool shade
+  if (lw < .01) { gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.35, 'rgba(255,255,255,0)'); gr.addColorStop(1, hexA(cool, .55)); }   // no outline: soft engine-like shading
+  else { gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.7, 'rgba(255,255,255,0)'); gr.addColorStop(.71, hexA(cool, .45)); gr.addColorStop(1, hexA(cool, .7)); }   // a hard cel edge, then a cool shade
   g.fillStyle = gr; g.fillRect(x, y, w, h);
   g.fillStyle = 'rgba(255,255,255,.32)';                       // plastic shine: a hard strip near the lit top edge
   g.beginPath(); g.roundRect(lit < 0 ? x + w * .1 : x + w * .45, y + h * .06, w * .45, Math.min(h * .07, 16), 8); g.fill();
@@ -259,7 +261,7 @@ function mix(a, b, k) { return '#' + new THREE.Color(a).lerp(new THREE.Color(b),
 function hexA(hex, a) { const c = new THREE.Color(hex); return `rgba(${c.r * 255 | 0},${c.g * 255 | 0},${c.b * 255 | 0},${a})`; }
 
 function face(g, w, h, f, L, turn, lw) {
-  const E = EXPR[f.expr] || EXPR.neutral, tv = clamp(f.lookY || 0, -1, 1);
+  const K = L.faceK ?? 1, E2 = L.eyeK ?? 1, E = EXPR[f.expr] || EXPR.neutral, tv = clamp(f.lookY || 0, -1, 1);
   const fx = turn * w * .12, fy = tv * h * .06 + h * (L.hat === 'cap' ? .08 : .02);   // under a cap the decal sits lower: brows stay below the brim
   const gx = (f.gazeX ?? turn) * w * .025, gy = (f.gazeY ?? tv) * w * .02;
   const bk = f.blink || 0, shut = bk > .75, half = bk > .25 && !shut, eyeC = L.eye || INK;
@@ -270,15 +272,15 @@ function face(g, w, h, f, L, turn, lw) {
     // brow: a heavy bar, tilted per expression (the eyebrows carry the emotion)
     const up = E.browUp && s === (turn < 0 ? -1 : 1) ? 1 : 0, bt = E.bt * (up ? -.6 : 1);
     const by = fy + h * (E.by - .07 * up) - (f.brow || 0) * h * .05, bl = w * .13 * q;
-    g.strokeStyle = INK; g.lineWidth = w * .065;
+    g.strokeStyle = INK; g.lineWidth = K * w * .065;
     g.beginPath(); g.moveTo(x - s * bl, by + bt * bl); g.lineTo(x + s * bl, by - bt * bl * .4); g.stroke();
     // eye
-    const rx = w * .075 * q, ry = w * .115;
-    if (shut) { g.lineWidth = w * .04; g.beginPath(); g.moveTo(x - rx, ey + ry * .2); g.quadraticCurveTo(x, ey + ry * .5, x + rx, ey + ry * .2); g.stroke(); continue; }
-    if (E.eye === 'happy') { g.lineWidth = w * .05; g.beginPath(); g.moveTo(x - rx * 1.1, ey + ry * .3); g.quadraticCurveTo(x, ey - ry * .9, x + rx * 1.1, ey + ry * .3); g.stroke(); continue; }
+    const rx = w * .075 * q * E2, ry = w * .115 * E2;
+    if (shut) { g.lineWidth = K * w * .04; g.beginPath(); g.moveTo(x - rx, ey + ry * .2); g.quadraticCurveTo(x, ey + ry * .5, x + rx, ey + ry * .2); g.stroke(); continue; }
+    if (E.eye === 'happy') { g.lineWidth = K * w * .05; g.beginPath(); g.moveTo(x - rx * 1.1, ey + ry * .3); g.quadraticCurveTo(x, ey - ry * .9, x + rx * 1.1, ey + ry * .3); g.stroke(); continue; }
     if (E.eye === 'round') {
-      const r = w * .1 * E.r * q;
-      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(x, ey, r, r * 1.1, 0, 0, 6.29); g.fill(); g.lineWidth = w * .03; g.stroke();
+      const r = w * .1 * E.r * q * E2;
+      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(x, ey, r, r * 1.1, 0, 0, 6.29); g.fill(); g.lineWidth = K * w * .03; g.stroke();
       g.fillStyle = eyeC; g.beginPath(); g.arc(x + gx * 1.5, ey + gy * 1.5, r * .38, 0, 6.29); g.fill();
       g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x + gx * 1.5 - r * .12, ey + gy * 1.5 - r * .14, r * .12, 0, 6.29); g.fill();
       continue;
@@ -290,13 +292,13 @@ function face(g, w, h, f, L, turn, lw) {
       g.beginPath(); g.moveTo(x - s * rx * 1.6, y0 + lt * rx * 1.6); g.lineTo(x + s * rx * 1.6, y0 - lt * rx * 1.6); g.lineTo(x + s * rx * 1.6, ey + ry * 2); g.lineTo(x - s * rx * 1.6, ey + ry * 2); g.closePath(); g.clip();
     }
     g.fillStyle = eyeC; g.beginPath(); g.ellipse(x + gx, ey + gy, rx, ry, 0, 0, 6.29); g.fill();
-    g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(x + gx - rx * .3, ey + gy - ry * .38, rx * .3, ry * .22, 0, 0, 6.29); g.fill();   // the glint
+    if (L.glint !== false) { g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(x + gx - rx * .3, ey + gy - ry * .38, rx * .3, ry * .22, 0, 0, 6.29); g.fill(); }   // the glint
     g.restore();
-    if (lid > 0) { const y0 = ey - ry + 2 * ry * lid; g.strokeStyle = INK; g.lineWidth = w * .035; g.beginPath(); g.moveTo(x - s * rx * 1.15, y0 + lt * rx * 1.15); g.lineTo(x + s * rx * 1.15, y0 - lt * rx * 1.15); g.stroke(); }
+    if (lid > 0) { const y0 = ey - ry + 2 * ry * lid; g.strokeStyle = INK; g.lineWidth = K * w * .035; g.beginPath(); g.moveTo(x - s * rx * 1.15, y0 + lt * rx * 1.15); g.lineTo(x + s * rx * 1.15, y0 - lt * rx * 1.15); g.stroke(); }
   }
   // mouth
   const mx = fx + turn * w * .03, my = fy + h * .2, m = clamp(f.mouth || 0, 0, 1), sg = turn < 0 ? -1 : 1, mw = w * .16;
-  g.strokeStyle = INK; g.lineWidth = w * .035; g.fillStyle = '#2a0c14';
+  g.strokeStyle = INK; g.lineWidth = K * w * .035; g.fillStyle = '#2a0c14';
   const k = E.mouth;
   if (m > .08 || k === 'o' || k === 'open') {
     const o = k === 'o' ? Math.max(.7, m) : k === 'open' ? Math.max(.8, m) : m, ow = k === 'open' ? mw : w * (.06 + o * .04);
@@ -307,7 +309,7 @@ function face(g, w, h, f, L, turn, lw) {
     g.save(); g.clip(); g.fillStyle = '#e0505e'; g.beginPath(); g.ellipse(mx, my + w * .12 * o, w * .07, w * .04, 0, 0, 6.29); g.fill(); g.restore();
   } else if (k === 'teeth') {
     g.beginPath(); g.roundRect(mx - mw, my - w * .04, mw * 2, w * .1, w * .03); g.fillStyle = '#ffffff'; g.fill(); g.stroke();
-    g.lineWidth = w * .018; g.beginPath(); g.moveTo(mx - mw, my + w * .01); g.lineTo(mx + mw, my + w * .01);
+    g.lineWidth = K * w * .018; g.beginPath(); g.moveTo(mx - mw, my + w * .01); g.lineTo(mx + mw, my + w * .01);
     for (let i = -2; i <= 2; i++) { g.moveTo(mx + i * mw * .38, my - w * .04); g.lineTo(mx + i * mw * .38, my + w * .06); } g.stroke();
   } else {
     g.beginPath();
