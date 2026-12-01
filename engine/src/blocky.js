@@ -10,6 +10,9 @@ import { shade, rng } from './paint.js';
 
 export const INK = '#0b0a0c';
 const U = 165, SOLE = 1000, LEG = SOLE - 2 * U, TORSO = LEG - 2 * U;      // legs 670..1000, torso 340..670
+// R15 body (the default; body: 'r6' keeps the old square one): rounded shoulders, a torso that narrows to the waist,
+// a lower torso in the trouser colour with a belt, upper arm + forearm + hand, thigh + shin + shoe. Lengths in units of U.
+const A1 = 1.0, A2 = .95, AH = .4, AW = .62, LT = 1.1, LS = 1.0, LSH = .28, BELT = 1.42;
 const D2R = Math.PI / 180, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // Ready-made looks. Every colour can be overridden per character.
@@ -46,15 +49,16 @@ export function exprAt(t, keys, lead = 2, fps = 30) {
 
 export class Blocky extends Toon {
   constructor(look, scene) { super({ cw: 1400, ...look }, scene); this.blocky = true; }
-  shoulder(side) { return this.toWorld(side * U, TORSO); }
+  shoulder(side) { return this.look.body === 'r6' ? this.toWorld(side * U, TORSO) : this.toWorld(side * U * .86, TORSO + U * .22); }
   // Put a hand ON a world point: returns the arm angle and where to place the figure (x, z) so that the end of the
   // hand block lands on `target` (e.g. the top of a button). The arm hangs from the top outer corner of the torso.
   reach(side, target, cam, scale = 1) {
     const px = this.px * scale, want = SOLE - target.y / px;            // the hand's design y
     let best = 0, err = 1e9;
-    for (let a = 0; a <= 180; a += .25) { const [, hy] = armEnd(side, a, 0, TORSO); if (Math.abs(hy - want) < err) { err = Math.abs(hy - want); best = a; } }
-    const [hx] = armEnd(side, best, 0, TORSO), ry = Math.atan2(cam.position.x - target.x, cam.position.z - target.z);
-    return { a: best, x: target.x - Math.cos(ry) * hx * px, z: target.z + Math.sin(ry) * hx * px };
+    const end = this.look.body === 'r6' ? a => armEnd(side, a, 0, TORSO) : a => r15Arm(side, a, 6, 0, TORSO).end;   // a reaching arm stays almost straight
+    for (let a = 0; a <= 180; a += .25) { const [, hy] = end(a); if (Math.abs(hy - want) < err) { err = Math.abs(hy - want); best = a; } }
+    const [hx] = end(best), ry = Math.atan2(cam.position.x - target.x, cam.position.z - target.z);
+    return { a: best, b: 6, x: target.x - Math.cos(ry) * hx * px, z: target.z + Math.sin(ry) * hx * px };
   }
   // p: same keys as Toon.draw where they make sense — mouth, blink, expr, look, lookY, gazeX, gazeY, brow, lean, bob, tilt,
   //    armL/armR ([deg from straight down, + = away from the body]), legL/legR (deg), lit, shade, rim, sweat, flip
@@ -67,32 +71,58 @@ export class Blocky extends Toon {
     g.lineJoin = 'round'; g.lineCap = 'round';
     const turn = clamp(p.look || 0, -1, 1), bob = p.bob || 0, lw = L.line ?? 7;
     const part = (x, y, w, h, col, r, side = 0) => block(g, x, y, w, h, col, { r, lit, side, lw, dark: p.shade, rim: p.rim });
-    // legs (each swings from the hip)
-    for (const s of [-1, 1]) {
+    const r15 = L.body !== 'r6', sh = { lit, lw, dark: p.shade, rim: p.rim };
+    const ty = TORSO + bob, ex = L.edge;
+    if (r15) {
+      // legs: thigh, shin, shoe, swinging from the hip (legL / legR deg, legBendL / legBendR at the knee)
+      for (const s of [-1, 1]) {
+        const k = s < 0 ? 'L' : 'R', a = (p['leg' + k] || 0) * D2R * -s, b = (p['legBend' + k] || 0) * D2R * s;
+        g.save(); g.translate(cx + s * U * .43, ty + U * 1.62); g.rotate(a);
+        limbSeg(g, U * .78, U * LT, L.legs, { ...sh, edge: ex });
+        g.translate(0, U * (LT - .08)); g.rotate(b);
+        limbSeg(g, U * .72, U * (LS + .08), L.legs, { ...sh, edge: ex });
+        g.translate(0, U * (LS + .02)); const shoe = L.shoes || mix(shade(L.legs, .55), '#2a2633', .4);
+        shape(g, () => { g.beginPath(); g.roundRect(-U * .46 + s * U * .04, 0, U * .92, U * LSH, [U * .1, U * .1, U * .12, U * .12]); }, { x: -U * .46, y: 0, w: U * .92, h: U * LSH }, shoe, sh);
+        g.restore();
+      }
+    } else for (const s of [-1, 1]) {
       g.save(); g.translate(cx + s * U / 2, LEG); g.rotate(-s * (p[s < 0 ? 'legL' : 'legR'] || 0) * D2R);
       part(-U / 2 + s * 1, 0, U - 2, 2 * U - 2, L.legs, 10); g.restore();
     }
-    // torso (+ a side face when the figure turns)
-    const ty = TORSO + bob;
-    const ex = L.edge;
-    block(g, cx - U, ty, 2 * U, 2 * U, L.torso, { r: 14, lit, side: -turn * .16, lw, dark: p.shade, rim: p.rim, edge: ex });
-    if (L.top === 'hoodie') {                                   // a hood bunched behind the neck, a kangaroo pocket, two strings
-      const hc = shade(L.torso, .8);
+    // torso: R15 = shoulders, waist, a lower torso in the trouser colour under a belt; R6 = a block (+ a side face when turned)
+    const bot = r15 ? ty + U * BELT : ty + 2 * U;
+    const torsoPath = () => { const X = k => cx + k * U, Y = k => ty + k * U; g.beginPath();
+      g.moveTo(X(-.55), Y(0)); g.lineTo(X(.55), Y(0)); g.quadraticCurveTo(X(1.02), Y(0), X(1.0), Y(.4));
+      g.quadraticCurveTo(X(.97), Y(.95), X(.82), Y(1.3)); g.quadraticCurveTo(X(.9), Y(1.5), X(.9), Y(1.8)); g.quadraticCurveTo(X(.9), Y(2), X(.68), Y(2));
+      g.lineTo(X(-.68), Y(2)); g.quadraticCurveTo(X(-.9), Y(2), X(-.9), Y(1.8)); g.quadraticCurveTo(X(-.9), Y(1.5), X(-.82), Y(1.3));
+      g.quadraticCurveTo(X(-.97), Y(.95), X(-1.0), Y(.4)); g.quadraticCurveTo(X(-1.02), Y(0), X(-.55), Y(0)); g.closePath(); };
+    if (L.top === 'hoodie') {                                   // the hood, bunched behind the neck
       g.beginPath(); g.moveTo(cx - U * .62, ty + 6); g.quadraticCurveTo(cx - U * .7, ty - U * .34, cx, ty - U * .36); g.quadraticCurveTo(cx + U * .7, ty - U * .34, cx + U * .62, ty + 6); g.closePath();
-      g.fillStyle = hc; g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
-      g.beginPath(); g.moveTo(cx - U * .55, ty + U * 1.95); g.lineTo(cx - U * .45, ty + U * 1.3); g.lineTo(cx + U * .45, ty + U * 1.3); g.lineTo(cx + U * .55, ty + U * 1.95);
+      g.fillStyle = shade(L.torso, .8); g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
+    }
+    if (r15) {
+      shape(g, torsoPath, { x: cx - U, y: ty, w: 2 * U, h: 2 * U }, L.torso, { ...sh, edge: ex, ink: false }, () => {
+        g.fillStyle = L.legs; g.fillRect(cx - U * 1.1, bot, U * 2.2, U);                                       // trousers from the belt down
+        g.fillStyle = hexA(mix(shade(L.legs, .7), '#3c3f9a', .16), .6); g.fillRect(cx + (lit < 0 ? U * .2 : -U * 1.1), bot, U * .9, U);
+        g.fillStyle = L.belt || '#2a2633'; g.fillRect(cx - U * 1.1, bot - U * .03, U * 2.2, U * .1);
+        g.fillStyle = '#c9c6d2'; g.fillRect(cx - U * .09, bot - U * .02, U * .18, U * .08);                     // the buckle
+      });
+      g.save(); torsoPath(); g.clip();                                                                            // the clothes stay inside the torso
+    } else { block(g, cx - U, ty, 2 * U, 2 * U, L.torso, { r: 14, lit, side: -turn * .16, lw, dark: p.shade, rim: p.rim, edge: ex }); g.save(); }
+    if (L.top === 'hoodie') {                                   // a kangaroo pocket, two strings
+      g.beginPath(); g.moveTo(cx - U * .55, bot - U * .03); g.lineTo(cx - U * .45, bot - U * .58); g.lineTo(cx + U * .45, bot - U * .58); g.lineTo(cx + U * .55, bot - U * .03);
       g.fillStyle = shade(L.torso, .9); g.fill(); g.strokeStyle = ex || shade(L.torso, .55); g.lineWidth = lw * .6; g.stroke();
       g.strokeStyle = '#f4f2f8'; g.lineWidth = lw * .9; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * U * .16, ty + 10); g.lineTo(cx + s * U * .2, ty + U * .62); g.stroke(); }
       g.fillStyle = INK; for (const s of [-1, 1]) { g.beginPath(); g.arc(cx + s * U * .2, ty + U * .66, 7, 0, 6.29); g.fill(); }
     } else if (L.top === 'bomber') {                            // ribbed collar and hem in the trim colour, a zip, a sleeve-pocket patch
       const rib = (y, h) => { block(g, cx - U + 3, y, 2 * U - 6, h, L.trim, { r: 6, lit, lw: lw * .8, dark: p.shade }); g.strokeStyle = shade(L.trim, .6); g.lineWidth = 3; for (let x = cx - U + 20; x < cx + U - 10; x += 18) { g.beginPath(); g.moveTo(x, y + 6); g.lineTo(x, y + h - 6); g.stroke(); } };
-      rib(ty + 2 * U - U * .22, U * .22);
+      rib(bot - U * .22, U * .22);
       g.beginPath(); g.roundRect(cx - U * .5, ty - 8, U, U * .26, 14); g.fillStyle = L.trim; g.fill(); g.strokeStyle = INK; g.lineWidth = lw * .8; g.stroke();
       g.strokeStyle = '#c8c6d0'; g.lineWidth = lw * .6; g.beginPath(); g.moveTo(cx + 6, ty + U * .2); g.lineTo(cx + 6, ty + U * 1.78); g.stroke();
       g.fillStyle = '#e6e2ee'; g.beginPath(); g.roundRect(cx - U * .7, ty + U * .45, U * .38, U * .26, 6); g.fill(); g.strokeStyle = INK; g.lineWidth = lw * .5; g.stroke();
     }
     if (L.shirt) {                                              // an open jacket: a shirt strip, maybe a tie
-      g.save(); g.beginPath(); g.moveTo(cx - U * .36, ty + 4); g.lineTo(cx + U * .36, ty + 4); g.lineTo(cx + U * .22, ty + 2 * U - 4); g.lineTo(cx - U * .22, ty + 2 * U - 4); g.closePath();
+      g.save(); g.beginPath(); g.moveTo(cx - U * .36, ty + 4); g.lineTo(cx + U * .36, ty + 4); g.lineTo(cx + U * .22, bot - 4); g.lineTo(cx - U * .22, bot - 4); g.closePath();
       g.fillStyle = L.shirt; g.fill(); g.strokeStyle = INK; g.lineWidth = lw * .6; g.stroke();
       if (L.tie) { g.beginPath(); g.moveTo(cx - 18, ty + 6); g.lineTo(cx + 18, ty + 6); g.lineTo(cx + 26, ty + U * 1.1); g.lineTo(cx, ty + U * 1.35); g.lineTo(cx - 26, ty + U * 1.1); g.closePath(); g.fillStyle = L.tie; g.fill(); g.stroke(); }
       if (L.lapels) for (const s of [-1, 1]) {                  // lapels: a lighter fold with a grey edge, so the jacket reads
@@ -101,9 +131,23 @@ export class Blocky extends Toon {
       }
       g.restore();
     }
+    g.restore();
+    if (r15) { torsoPath(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke(); }
     // arms: one block each, hung from the top outer corner of the torso (the shoulder joint); hands in skin colour, white cuffs
     const hands = {};
-    for (const s of [-1, 1]) {
+    if (r15) for (const s of [-1, 1]) {
+      // upper arm from the round shoulder, forearm from the elbow (arm[1] = elbow bend), cuff, a rounded hand
+      const arm = p[s < 0 ? 'armL' : 'armR'] || [4], a = arm[0], b = arm[1] ?? (a > 60 ? 22 : 8), J = r15Arm(s, a, b, cx, ty);
+      g.save(); g.translate(...J.sh); g.rotate(-s * a * D2R);
+      limbSeg(g, U * AW, U * (A1 + .1), L.arms, { ...sh, edge: ex });
+      g.translate(0, U * A1); g.rotate(-s * b * D2R);
+      limbSeg(g, U * AW * .92, U * A2, L.arms, { ...sh, edge: ex });
+      if (L.cuffs) shape(g, () => { g.beginPath(); g.roundRect(-U * AW * .5, U * (A2 - .14), U * AW, U * .14, 6); }, { x: -U * AW * .5, y: U * (A2 - .14), w: U * AW, h: U * .14 }, L.cuffs, { ...sh, lw: lw * .8 });
+      const hc = L.hands || L.arms;
+      shape(g, () => { g.beginPath(); g.roundRect(-U * .3, U * (A2 - .04), U * .6, U * AH, U * .2); }, { x: -U * .3, y: U * A2, w: U * .6, h: U * AH }, hc, sh);
+      g.restore();
+      hands[s < 0 ? 'L' : 'R'] = J.end;
+    } else for (const s of [-1, 1]) {
       const a = (p[s < 0 ? 'armL' : 'armR'] || [4])[0], ang = -s * a * D2R;
       g.save(); g.translate(cx + s * U, ty); g.rotate(ang);
       const x0 = s < 0 ? -U : 0;
@@ -113,7 +157,7 @@ export class Blocky extends Toon {
       g.restore();
       hands[s < 0 ? 'L' : 'R'] = armEnd(s, a, cx, ty);
     }
-    this.hands = hands; this.shY = ty;
+    this.hands = hands; this.shY = r15 ? ty + U * .22 : ty;
     // head: a rounded square with a side face toward the turn, the decal slid toward the look
     const hw = U * 1.2, hh = U * 1.15, hx = cx, hy = ty - hh / 2 - 4;
     g.save(); g.translate(hx, hy); g.rotate((p.tilt || 0) * D2R);
@@ -136,6 +180,30 @@ export class Blocky extends Toon {
 // and the ink outline.
 // the end of an arm hung from the torso corner (cx ± U, top) and swung by a degrees: the middle of the hand's bottom face
 function armEnd(s, a, cx, top) { const ang = -s * a * D2R, lx = s * U / 2, ly = 2 * U; return [cx + s * U + Math.cos(ang) * lx - Math.sin(ang) * ly, top + Math.sin(ang) * lx + Math.cos(ang) * ly]; }
+// R15 arm joints: shoulder, and the end of the hand (for hand() and reach())
+function r15Arm(s, a, b, cx, ty) {
+  const sh = [cx + s * U * .86, ty + U * .22], t1 = -s * a * D2R, t2 = -s * (a + b) * D2R;
+  const el = [sh[0] - Math.sin(t1) * U * A1, sh[1] + Math.cos(t1) * U * A1], L2 = U * (A2 + AH - .06);
+  return { sh, end: [el[0] - Math.sin(t2) * L2, el[1] + Math.cos(t2) * L2] };
+}
+// one limb segment along +y from the joint: a long rounded block (radius ~45 % of its width)
+function limbSeg(g, w, len, col, o) { shape(g, () => { g.beginPath(); g.roundRect(-w / 2, 0, w, len, w * .32); }, { x: -w / 2, y: 0, w, h: len }, col, { ...o, shine: .12 }); }   // a thin shine: a fat one makes limbs look inflated
+// Plastic shading for any outline: flat colour, a hard cel edge into a cool shade away from the light, a shine strip,
+// lamp rim, a grey inner seam (edge) for dark parts, the ink outline. extra() paints inside the clip (e.g. trousers).
+function shape(g, path, b, col, { lit = -1, lw = 7, dark, rim, edge, ink = true, shine = .24 } = {}, extra) {
+  const cool = dark ? mix(shade(col, .74), dark, .25) : mix(shade(col, .72), '#3c3f9a', .16);
+  path(); g.fillStyle = col; g.fill();
+  g.save(); path(); g.clip();
+  extra && extra();
+  const gr = g.createLinearGradient(lit < 0 ? b.x : b.x + b.w, b.y, lit < 0 ? b.x + b.w : b.x, b.y + b.h * .5);
+  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.66, 'rgba(255,255,255,0)'); gr.addColorStop(.67, hexA(cool, .42)); gr.addColorStop(1, hexA(cool, .68));
+  g.fillStyle = gr; g.fillRect(b.x - 20, b.y - 20, b.w + 40, b.h + 40);
+  g.fillStyle = 'rgba(255,255,255,.26)'; g.beginPath(); g.roundRect(b.x + (lit < 0 ? b.w * .16 : b.w * (.84 - shine)), b.y + Math.min(b.h * .08, 14), b.w * shine, b.h * .5, b.w * shine / 2); g.fill();   // a vertical shine: round plastic
+  if (rim && rim.a) { const g2 = g.createLinearGradient(lit < 0 ? b.x : b.x + b.w, 0, b.x + b.w / 2, 0); g2.addColorStop(0, rim.color); g2.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = rim.a; g.fillStyle = g2; g.fillRect(b.x, b.y, b.w, b.h); g.globalAlpha = 1; }
+  if (edge) { path(); g.strokeStyle = edge; g.lineWidth = lw * 2; g.stroke(); }
+  g.restore();
+  if (ink) { path(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke(); }
+}
 function block(g, x, y, w, h, col, { r = 10, lit = -1, side = 0, lw = 7, dark, rim, edge } = {}) {
   const sw = Math.abs(side) * w, sx = side < 0 ? x - sw : x + w;
   const cool = dark ? mix(shade(col, .74), dark, .25) : mix(shade(col, .72), '#3c3f9a', .16);   // shadows keep the hue and go cooler

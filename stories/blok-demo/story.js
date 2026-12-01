@@ -64,7 +64,7 @@ export function frame(t, ctx) {
   const press = t < W('здесь.'), btnTop = V(.3, btn.position.y + .07, -.47), rc = cast.noob.reach(1, btnTop, c);   // the front half of the red top: the pedestal must not hide the hand
   cast.noob.place(rc.x, 0, rc.z, c, SKIN); cast.noob.castFrom(SUN, true);
   cast.noob.draw({ expr: exprAt(t, [[0, 'focused'], [W('кнопку.'), 'grin'], [W('здесь.'), 'surprised']]), look: .7, lookY: t < W('Бэкон') ? .5 : 0,
-    blink: blinkAt(t, 1, [W('кнопку.'), W('здесь.')]), armR: [press ? rc.a : 150], armL: [6], sweat: t > W('здесь.') ? 1 : 0 });
+    blink: blinkAt(t, 1, [W('кнопку.'), W('здесь.')]), armR: press ? [rc.a, rc.b] : [150], armL: [6], sweat: t > W('здесь.') ? 1 : 0 });
   // bacon: laughs, then warns
   cast.bacon.place(1.6, 0, -.9, c, SKIN); cast.bacon.castFrom(SUN, true);
   const talk = t > W('Не') - .05 && t < W('Но');
