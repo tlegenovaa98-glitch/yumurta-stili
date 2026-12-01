@@ -89,7 +89,7 @@ function mitten(g, x, y, s) {            // a round hand with a thumb nub on the
 }
 
 // ---------- props held in a hand (drawn in design units around the hand point) ----------
-const PROPS = {
+export const PROPS = {   // stories may add their own props here
   brush(g, x, y, s) { g.save(); g.translate(x, y); g.rotate(-.5 * s); g.fillStyle = '#9a6a3a'; g.strokeStyle = PLUM; g.lineWidth = 6;
     g.beginPath(); g.roundRect(-6, -70, 12, 90, 5); g.fill(); g.stroke(); g.fillStyle = '#f2e6c8'; g.beginPath(); g.roundRect(-14, -112, 28, 46, 8); g.fill(); g.stroke(); g.restore(); },
   trowel(g, x, y, s) { g.save(); g.translate(x, y); g.rotate(.9 * s); g.fillStyle = '#7a5a3a'; g.strokeStyle = PLUM; g.lineWidth = 6;
@@ -132,6 +132,13 @@ function hat(g, kind, w, h, look, lit) {
     g.strokeStyle = PLUM; cap(); g.stroke();
     g.fillStyle = shade(col, .62); g.beginPath(); g.roundRect(-w * .48, -h * .47, w * .96, h * .11, 12); g.fill(); g.stroke();
     g.strokeStyle = shade(col, 1.35); g.lineWidth = 3; g.setLineDash([9, 9]); g.beginPath(); g.moveTo(-w * .42, -h * .415); g.lineTo(w * .42, -h * .415); g.stroke(); g.setLineDash([]);
+  } else if (kind === 'band') {                       // a runner's headband (hachimaki): white cloth tied round the brow, a red disc in front
+    const y = -h * .3, bh = h * .13;
+    const band = () => { g.beginPath(); g.moveTo(-w * .5, y + bh * .2); g.quadraticCurveTo(0, y - bh * .55, w * .5, y + bh * .2); g.lineTo(w * .49, y + bh); g.quadraticCurveTo(0, y + bh * .25, -w * .49, y + bh); g.closePath(); };
+    g.fillStyle = '#ffffff'; band(); g.fill(); g.stroke();
+    g.fillStyle = look.bandDot || '#d8323c'; g.lineWidth = 4; g.beginPath(); g.arc(0, y + bh * .2, bh * .32, 0, 6.29); g.fill();
+    g.lineWidth = OUT - 1; g.fillStyle = '#ffffff'; const tx = -lit * w * .5;          // the knot's tails flutter on the far side
+    g.beginPath(); g.moveTo(tx, y + bh * .4); g.lineTo(tx - lit * w * .2, y + bh * .1); g.lineTo(tx - lit * w * .17, y + bh * .9); g.closePath(); g.fill(); g.stroke();
   } else if (kind === 'cook') {                        // a toque: puffy top, straight band
     const o = -h * .1;
     const puff = () => { g.beginPath(); g.moveTo(-w * .3, o - h * .5); g.bezierCurveTo(-w * .62, o - h * .62, -w * .46, o - h * 1.12, -w * .12, o - h * .98);
@@ -284,7 +291,7 @@ export class Toon {
   // pitch (radians) leans the whole card toward the camera from the soles: someone bending over a desk
   place(x, y, z, cam, tint = [1, 1, 1], scale = 1, pitch = 0) {
     this.mesh.position.set(x, y, z); this.mesh.scale.setScalar(scale);
-    this.mesh.rotation.order = 'YXZ'; this.mesh.rotation.x = pitch;
+    this.mesh.rotation.order = 'YXZ'; this.mesh.rotation.x = pitch; this.mesh.rotation.z = 0;
     this.mesh.rotation.y = Math.atan2(cam.position.x - x, cam.position.z - z);
     this.shadow.position.set(x, y + .012, z); this.shadow.scale.set(scale, 1, scale * .5); this.shadow.rotation.y = this.mesh.rotation.y;
     this.mat.color.setRGB(...tint);
@@ -366,6 +373,7 @@ export class Toon {
     if (L.apron) { g.fillStyle = '#f7f3ea'; g.strokeStyle = shade('#f7f3ea', .7); g.lineWidth = 4; g.beginPath(); g.roundRect(cx - bw * .34, bodyTop + 100, bw * .68, bodyBot - bodyTop - 112, 16); g.fill(); g.stroke();
       g.beginPath(); g.roundRect(cx - 26, bodyTop + 190, 52, 42, 8); g.stroke(); }
     if (L.buttons) { g.fillStyle = L.buttons; g.strokeStyle = shade(L.buttons, .55); g.lineWidth = 3; for (let y = bodyTop + 84; y < bodyBot - 50; y += 50) { g.beginPath(); g.arc(cx + 2, y, 8, 0, 6.29); g.fill(); g.stroke(); } }
+    if (L.emblem) { g.fillStyle = L.emblem; g.strokeStyle = shade(L.emblem, .6); g.lineWidth = 4; g.beginPath(); g.arc(cx, bodyTop + 120, 30, 0, 6.29); g.fill(); g.stroke(); }
     if (L.pocket) { g.strokeStyle = shade(cloth, .55); g.lineWidth = 4; g.beginPath(); g.roundRect(cx - bw * .32, bodyTop + 200, 44, 40, 6); g.stroke(); }
     if (p.soot) { g.fillStyle = '#2a2234'; g.globalAlpha = .35 * p.soot; for (let k = 0; k < 9; k++) { g.beginPath(); g.ellipse(cx - 70 + (k * 47) % 150, bodyTop + 80 + (k * 71) % 240, 24, 15, k, 0, 6.29); g.fill(); } g.globalAlpha = 1; }
     g.restore();
@@ -399,6 +407,7 @@ export class Toon {
     ink(g, hp);
     if (L.beard) beard(g, hw, hh, L, lit);
     if (L.hat && !L.hatBack) hat(g, L.hat, hw, hh, L, lit);
+    if (p.blush) { g.save(); hp(); g.clip(); g.globalAlpha = .55 * p.blush; g.fillStyle = '#ff5a6a'; g.fillRect(-hw, -hh, hw * 2, hh * 2); g.globalAlpha = 1; g.restore(); ink(g, hp); }   // shame: the whole face flushes
     face(g, hw, hh, p, L);                                                     // after the hat: raised brows stay visible on its edge
     if (p.sweat) { g.globalAlpha = Math.min(1, p.sweat); g.fillStyle = '#9fd4ff'; g.strokeStyle = PLUM; g.lineWidth = 5; g.beginPath(); g.moveTo(hw * .44, -hh * .3); g.quadraticCurveTo(hw * .58, -hh * .08, hw * .47, -hh * .04); g.quadraticCurveTo(hw * .35, -hh * .08, hw * .44, -hh * .3); g.fill(); g.stroke(); g.globalAlpha = 1; }
     if (p.laughMarks) { g.strokeStyle = PLUM; g.lineWidth = 6; g.lineCap = 'round'; g.globalAlpha = p.laughMarks; for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const a = (-40 + k * 25) * D2R; g.beginPath(); g.moveTo(s * (hw * .62 + 6), -hh * .1 + Math.sin(a) * 60); g.lineTo(s * (hw * .62 + 36), -hh * .1 + Math.sin(a) * 80); g.stroke(); } g.globalAlpha = 1; }

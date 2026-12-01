@@ -2,18 +2,25 @@
 #   python kelime_saat.py <voice.wav> <script.txt> <out.json> [language=turkish]
 # Whisper hears the words (and may misspell them); we keep the SCRIPT's spelling and take only the times.
 import sys, json, re, difflib
-import torch, librosa
-from transformers import pipeline
-
 wav, script, out = sys.argv[1], sys.argv[2], sys.argv[3]
 lang = sys.argv[4] if len(sys.argv) > 4 else 'turkish'
-dev = 'cuda' if torch.cuda.is_available() else 'cpu'
-p = pipeline('automatic-speech-recognition', model='openai/whisper-large-v3-turbo', device=dev,
-             torch_dtype=torch.float16 if dev == 'cuda' else torch.float32)
-y, _ = librosa.load(wav, sr=16000)
-r = p({'raw': y, 'sampling_rate': 16000}, return_timestamps='word', chunk_length_s=30,
-      generate_kwargs={'language': lang})
-heard = [{'w': c['text'].strip(), 's': c['timestamp'][0], 'e': c['timestamp'][1]} for c in r['chunks'] if c['text'].strip()]
+try:
+    import torch, librosa
+    from transformers import pipeline
+    dev = 'cuda' if torch.cuda.is_available() else 'cpu'
+    p = pipeline('automatic-speech-recognition', model='openai/whisper-large-v3-turbo', device=dev,
+                 torch_dtype=torch.float16 if dev == 'cuda' else torch.float32)
+    y, _ = librosa.load(wav, sr=16000)
+    r = p({'raw': y, 'sampling_rate': 16000}, return_timestamps='word', chunk_length_s=30,
+          generate_kwargs={'language': lang})
+    heard = [{'w': c['text'].strip(), 's': c['timestamp'][0], 'e': c['timestamp'][1]} for c in r['chunks'] if c['text'].strip()]
+except ImportError:   # no torch/transformers: faster-whisper (pip install faster-whisper) on CPU
+    import subprocess, numpy as np
+    from faster_whisper import WhisperModel
+    y = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', wav, '-f', 'f32le', '-ac', '1', '-ar', '16000', '-'], capture_output=True, check=True).stdout, np.float32)
+    codes = {'turkish': 'tr', 'english': 'en', 'russian': 'ru'}
+    segs, _ = WhisperModel('small', device='cpu', compute_type='int8').transcribe(y, language=codes.get(lang, lang), word_timestamps=True)
+    heard = [{'w': w.word.strip(), 's': w.start, 'e': w.end} for sg in segs for w in sg.words if w.word.strip()]
 
 def norm(w): return re.sub(r"[^\wçğıöşüâîû]", '', w.lower().replace('İ', 'i').replace('I', 'ı'))
 words = open(script, encoding='utf-8').read().split()

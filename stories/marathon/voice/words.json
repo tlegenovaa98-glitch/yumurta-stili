@@ -1,0 +1,740 @@
+{
+ "words": [
+  {
+   "word": "An",
+   "start": 0.0,
+   "end": 0.14
+  },
+  {
+   "word": "Olympic",
+   "start": 0.14,
+   "end": 0.42
+  },
+  {
+   "word": "runner",
+   "start": 0.42,
+   "end": 0.8
+  },
+  {
+   "word": "vanished",
+   "start": 0.8,
+   "end": 1.16
+  },
+  {
+   "word": "mid-marathon",
+   "start": 1.16,
+   "end": 1.92
+  },
+  {
+   "word": "and",
+   "start": 1.92,
+   "end": 2.3
+  },
+  {
+   "word": "finished",
+   "start": 2.3,
+   "end": 2.64
+  },
+  {
+   "word": "fifty-four",
+   "start": 2.64,
+   "end": 3.2
+  },
+  {
+   "word": "years",
+   "start": 3.2,
+   "end": 3.52
+  },
+  {
+   "word": "later.",
+   "start": 3.52,
+   "end": 3.92
+  },
+  {
+   "word": "Nineteen",
+   "start": 4.38,
+   "end": 4.68
+  },
+  {
+   "word": "twelve,",
+   "start": 4.68,
+   "end": 4.98
+  },
+  {
+   "word": "Sweden,",
+   "start": 5.34,
+   "end": 5.66
+  },
+  {
+   "word": "and",
+   "start": 6.0,
+   "end": 6.08
+  },
+  {
+   "word": "Japanese",
+   "start": 6.08,
+   "end": 6.36
+  },
+  {
+   "word": "athlete",
+   "start": 6.36,
+   "end": 6.74
+  },
+  {
+   "word": "Shizo",
+   "start": 6.74,
+   "end": 7.2
+  },
+  {
+   "word": "starts",
+   "start": 7.2,
+   "end": 7.54
+  },
+  {
+   "word": "the",
+   "start": 7.54,
+   "end": 7.82
+  },
+  {
+   "word": "race",
+   "start": 7.82,
+   "end": 8.12
+  },
+  {
+   "word": "of",
+   "start": 8.12,
+   "end": 8.24
+  },
+  {
+   "word": "his",
+   "start": 8.24,
+   "end": 8.38
+  },
+  {
+   "word": "life.",
+   "start": 8.38,
+   "end": 8.7
+  },
+  {
+   "word": "The",
+   "start": 9.1,
+   "end": 9.18
+  },
+  {
+   "word": "heat",
+   "start": 9.18,
+   "end": 9.4
+  },
+  {
+   "word": "is",
+   "start": 9.4,
+   "end": 9.56
+  },
+  {
+   "word": "brutal,",
+   "start": 9.56,
+   "end": 10.04
+  },
+  {
+   "word": "and",
+   "start": 10.42,
+   "end": 10.52
+  },
+  {
+   "word": "runners",
+   "start": 10.52,
+   "end": 10.78
+  },
+  {
+   "word": "collapse",
+   "start": 10.78,
+   "end": 11.2
+  },
+  {
+   "word": "right",
+   "start": 11.2,
+   "end": 11.6
+  },
+  {
+   "word": "onto",
+   "start": 11.6,
+   "end": 11.86
+  },
+  {
+   "word": "the",
+   "start": 11.86,
+   "end": 12.02
+  },
+  {
+   "word": "road.",
+   "start": 12.02,
+   "end": 12.28
+  },
+  {
+   "word": "Halfway",
+   "start": 12.56,
+   "end": 12.96
+  },
+  {
+   "word": "through",
+   "start": 12.96,
+   "end": 13.14
+  },
+  {
+   "word": "the",
+   "start": 13.14,
+   "end": 13.26
+  },
+  {
+   "word": "course,",
+   "start": 13.26,
+   "end": 13.54
+  },
+  {
+   "word": "Shizo",
+   "start": 14.02,
+   "end": 14.22
+  },
+  {
+   "word": "turns",
+   "start": 14.22,
+   "end": 14.54
+  },
+  {
+   "word": "off",
+   "start": 14.54,
+   "end": 14.88
+  },
+  {
+   "word": "into",
+   "start": 14.88,
+   "end": 15.1
+  },
+  {
+   "word": "a",
+   "start": 15.1,
+   "end": 15.3
+  },
+  {
+   "word": "stranger's",
+   "start": 15.3,
+   "end": 15.78
+  },
+  {
+   "word": "quiet",
+   "start": 15.78,
+   "end": 16.02
+  },
+  {
+   "word": "yard.",
+   "start": 16.02,
+   "end": 16.44
+  },
+  {
+   "word": "Kind",
+   "start": 16.76,
+   "end": 17.02
+  },
+  {
+   "word": "hosts",
+   "start": 17.02,
+   "end": 17.36
+  },
+  {
+   "word": "hand",
+   "start": 17.36,
+   "end": 17.66
+  },
+  {
+   "word": "him",
+   "start": 17.66,
+   "end": 17.82
+  },
+  {
+   "word": "juice,",
+   "start": 17.82,
+   "end": 18.1
+  },
+  {
+   "word": "and",
+   "start": 18.5,
+   "end": 18.64
+  },
+  {
+   "word": "he",
+   "start": 18.64,
+   "end": 18.78
+  },
+  {
+   "word": "instantly",
+   "start": 18.78,
+   "end": 19.24
+  },
+  {
+   "word": "passes",
+   "start": 19.24,
+   "end": 19.66
+  },
+  {
+   "word": "out",
+   "start": 19.66,
+   "end": 19.92
+  },
+  {
+   "word": "on",
+   "start": 19.92,
+   "end": 20.08
+  },
+  {
+   "word": "their",
+   "start": 20.08,
+   "end": 20.2
+  },
+  {
+   "word": "sofa.",
+   "start": 20.2,
+   "end": 20.48
+  },
+  {
+   "word": "Waking",
+   "start": 20.96,
+   "end": 21.18
+  },
+  {
+   "word": "up,",
+   "start": 21.18,
+   "end": 21.48
+  },
+  {
+   "word": "he's",
+   "start": 21.8,
+   "end": 22.06
+  },
+  {
+   "word": "so",
+   "start": 22.06,
+   "end": 22.24
+  },
+  {
+   "word": "ashamed",
+   "start": 22.24,
+   "end": 22.64
+  },
+  {
+   "word": "that",
+   "start": 22.64,
+   "end": 22.94
+  },
+  {
+   "word": "he",
+   "start": 22.94,
+   "end": 23.04
+  },
+  {
+   "word": "secretly",
+   "start": 23.04,
+   "end": 23.5
+  },
+  {
+   "word": "sails",
+   "start": 23.5,
+   "end": 23.9
+  },
+  {
+   "word": "home.",
+   "start": 23.9,
+   "end": 24.2
+  },
+  {
+   "word": "Luckily",
+   "start": 24.6,
+   "end": 24.86
+  },
+  {
+   "word": "for",
+   "start": 24.86,
+   "end": 25.1
+  },
+  {
+   "word": "Shizo,",
+   "start": 25.1,
+   "end": 25.54
+  },
+  {
+   "word": "he",
+   "start": 25.9,
+   "end": 25.96
+  },
+  {
+   "word": "got",
+   "start": 25.96,
+   "end": 26.1
+  },
+  {
+   "word": "a",
+   "start": 26.1,
+   "end": 26.24
+  },
+  {
+   "word": "really",
+   "start": 26.24,
+   "end": 26.52
+  },
+  {
+   "word": "good",
+   "start": 26.52,
+   "end": 26.72
+  },
+  {
+   "word": "night's",
+   "start": 26.72,
+   "end": 27.06
+  },
+  {
+   "word": "sleep.",
+   "start": 27.06,
+   "end": 27.34
+  },
+  {
+   "word": "Unluckily,",
+   "start": 27.34,
+   "end": 28.22
+  },
+  {
+   "word": "Swedish",
+   "start": 28.44,
+   "end": 28.8
+  },
+  {
+   "word": "officials",
+   "start": 28.8,
+   "end": 29.28
+  },
+  {
+   "word": "listed",
+   "start": 29.28,
+   "end": 29.68
+  },
+  {
+   "word": "him",
+   "start": 29.68,
+   "end": 29.92
+  },
+  {
+   "word": "as",
+   "start": 29.92,
+   "end": 30.12
+  },
+  {
+   "word": "missing",
+   "start": 30.12,
+   "end": 30.44
+  },
+  {
+   "word": "for",
+   "start": 30.44,
+   "end": 30.72
+  },
+  {
+   "word": "half",
+   "start": 30.72,
+   "end": 30.98
+  },
+  {
+   "word": "a",
+   "start": 30.98,
+   "end": 31.16
+  },
+  {
+   "word": "century.",
+   "start": 31.16,
+   "end": 31.5
+  },
+  {
+   "word": "You",
+   "start": 31.94,
+   "end": 32.02
+  },
+  {
+   "word": "see,",
+   "start": 32.02,
+   "end": 32.22
+  },
+  {
+   "word": "he",
+   "start": 32.58,
+   "end": 32.68
+  },
+  {
+   "word": "didn't",
+   "start": 32.68,
+   "end": 32.92
+  },
+  {
+   "word": "know",
+   "start": 32.92,
+   "end": 33.08
+  },
+  {
+   "word": "quitting",
+   "start": 33.08,
+   "end": 33.42
+  },
+  {
+   "word": "had",
+   "start": 33.42,
+   "end": 33.78
+  },
+  {
+   "word": "to",
+   "start": 33.78,
+   "end": 33.9
+  },
+  {
+   "word": "be",
+   "start": 33.9,
+   "end": 34.0
+  },
+  {
+   "word": "reported",
+   "start": 34.0,
+   "end": 34.4
+  },
+  {
+   "word": "to",
+   "start": 34.4,
+   "end": 34.64
+  },
+  {
+   "word": "judges.",
+   "start": 34.64,
+   "end": 34.98
+  },
+  {
+   "word": "Remember",
+   "start": 35.48,
+   "end": 35.78
+  },
+  {
+   "word": "quitting",
+   "start": 35.78,
+   "end": 36.04
+  },
+  {
+   "word": "an",
+   "start": 36.04,
+   "end": 36.22
+  },
+  {
+   "word": "online",
+   "start": 36.22,
+   "end": 36.48
+  },
+  {
+   "word": "game",
+   "start": 36.48,
+   "end": 36.78
+  },
+  {
+   "word": "mid-match,",
+   "start": 36.78,
+   "end": 37.4
+  },
+  {
+   "word": "and",
+   "start": 37.64,
+   "end": 37.7
+  },
+  {
+   "word": "your",
+   "start": 37.7,
+   "end": 37.8
+  },
+  {
+   "word": "character",
+   "start": 37.8,
+   "end": 38.06
+  },
+  {
+   "word": "just",
+   "start": 38.06,
+   "end": 38.34
+  },
+  {
+   "word": "stands",
+   "start": 38.34,
+   "end": 38.64
+  },
+  {
+   "word": "there?",
+   "start": 38.64,
+   "end": 38.92
+  },
+  {
+   "word": "Half",
+   "start": 39.2,
+   "end": 39.4
+  },
+  {
+   "word": "a",
+   "start": 39.4,
+   "end": 39.6
+  },
+  {
+   "word": "century",
+   "start": 39.6,
+   "end": 39.78
+  },
+  {
+   "word": "later,",
+   "start": 39.78,
+   "end": 40.22
+  },
+  {
+   "word": "reporters",
+   "start": 40.68,
+   "end": 40.92
+  },
+  {
+   "word": "find",
+   "start": 40.92,
+   "end": 41.24
+  },
+  {
+   "word": "him",
+   "start": 41.24,
+   "end": 41.42
+  },
+  {
+   "word": "in",
+   "start": 41.42,
+   "end": 41.5
+  },
+  {
+   "word": "Japan",
+   "start": 41.5,
+   "end": 41.84
+  },
+  {
+   "word": "and",
+   "start": 41.84,
+   "end": 42.2
+  },
+  {
+   "word": "invite",
+   "start": 42.2,
+   "end": 42.48
+  },
+  {
+   "word": "him",
+   "start": 42.48,
+   "end": 42.6
+  },
+  {
+   "word": "back.",
+   "start": 42.6,
+   "end": 42.82
+  },
+  {
+   "word": "At",
+   "start": 43.22,
+   "end": 43.36
+  },
+  {
+   "word": "seventy-six,",
+   "start": 43.36,
+   "end": 43.8
+  },
+  {
+   "word": "he",
+   "start": 44.32,
+   "end": 44.4
+  },
+  {
+   "word": "smiles",
+   "start": 44.4,
+   "end": 44.82
+  },
+  {
+   "word": "and",
+   "start": 44.82,
+   "end": 45.1
+  },
+  {
+   "word": "breaks",
+   "start": 45.1,
+   "end": 45.32
+  },
+  {
+   "word": "the",
+   "start": 45.32,
+   "end": 45.54
+  },
+  {
+   "word": "finish",
+   "start": 45.54,
+   "end": 45.78
+  },
+  {
+   "word": "line",
+   "start": 45.78,
+   "end": 46.0
+  },
+  {
+   "word": "tape.",
+   "start": 46.0,
+   "end": 46.28
+  },
+  {
+   "word": "The",
+   "start": 46.62,
+   "end": 46.74
+  },
+  {
+   "word": "funny",
+   "start": 46.74,
+   "end": 47.0
+  },
+  {
+   "word": "part?",
+   "start": 47.0,
+   "end": 47.26
+  },
+  {
+   "word": "Nobody",
+   "start": 47.74,
+   "end": 47.98
+  },
+  {
+   "word": "will",
+   "start": 47.98,
+   "end": 48.22
+  },
+  {
+   "word": "ever",
+   "start": 48.22,
+   "end": 48.56
+  },
+  {
+   "word": "break",
+   "start": 48.56,
+   "end": 48.84
+  },
+  {
+   "word": "this",
+   "start": 48.84,
+   "end": 49.02
+  },
+  {
+   "word": "longest-marathon",
+   "start": 49.02,
+   "end": 49.84
+  },
+  {
+   "word": "record.",
+   "start": 49.84,
+   "end": 50.2
+  }
+ ],
+ "duration": 50.995
+}
