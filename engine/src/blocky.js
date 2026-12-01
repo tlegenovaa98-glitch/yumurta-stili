@@ -16,6 +16,10 @@ const D2R = Math.PI / 180, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 export const AVATARS = {
   noob:  { skin: '#f5cd30', torso: '#0d69ac', arms: '#f5cd30', legs: '#a4bd47', height: 1.75 },
   bacon: { skin: '#f5cd30', torso: '#1d1c24', shirt: '#e9e6ef', arms: '#1d1c24', hands: '#f5cd30', legs: '#3b4a7a', hair: 'bacon', hairColor: '#8a4a22', edge: '#5d5a6a', height: 1.75 },
+  // townsfolk: a cap with a glowing letter, hoodies, bombers, hair in any colour
+  capB:   { skin: '#f5cd30', torso: '#2b6cd8', top: 'hoodie', arms: '#2b6cd8', hands: '#f5cd30', legs: '#2a2d3a', hat: 'cap', capColor: '#1a1a20', logo: 'B', logoColor: '#3dff6e', edge: '#6c95e6', height: 1.75 },
+  hoodie: { skin: '#f5cd30', torso: '#e0465a', top: 'hoodie', arms: '#e0465a', hands: '#f5cd30', legs: '#3a3f5c', hair: 'short', hairColor: '#ff7ac8', height: 1.75 },
+  bomber: { skin: '#f5cd30', torso: '#4e6b34', top: 'bomber', trim: '#e86a2a', arms: '#4e6b34', hands: '#f5cd30', legs: '#23242c', hair: 'short', hairColor: '#f2d36b', height: 1.75 },
   admin: { skin: '#f5cd30', torso: '#17161d', shirt: '#f2f0f6', tie: '#c8202c', arms: '#17161d', hands: '#f5cd30', cuffs: '#ffffff', lapels: '#8a8796', legs: '#17161d', eye: '#e0102a', hat: 'crown', edge: '#5d5a6a', height: 1.75 },
 };
 
@@ -72,6 +76,21 @@ export class Blocky extends Toon {
     const ty = TORSO + bob;
     const ex = L.edge;
     block(g, cx - U, ty, 2 * U, 2 * U, L.torso, { r: 14, lit, side: -turn * .16, lw, dark: p.shade, rim: p.rim, edge: ex });
+    if (L.top === 'hoodie') {                                   // a hood bunched behind the neck, a kangaroo pocket, two strings
+      const hc = shade(L.torso, .8);
+      g.beginPath(); g.moveTo(cx - U * .62, ty + 6); g.quadraticCurveTo(cx - U * .7, ty - U * .34, cx, ty - U * .36); g.quadraticCurveTo(cx + U * .7, ty - U * .34, cx + U * .62, ty + 6); g.closePath();
+      g.fillStyle = hc; g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
+      g.beginPath(); g.moveTo(cx - U * .55, ty + U * 1.95); g.lineTo(cx - U * .45, ty + U * 1.3); g.lineTo(cx + U * .45, ty + U * 1.3); g.lineTo(cx + U * .55, ty + U * 1.95);
+      g.fillStyle = shade(L.torso, .9); g.fill(); g.strokeStyle = ex || shade(L.torso, .55); g.lineWidth = lw * .6; g.stroke();
+      g.strokeStyle = '#f4f2f8'; g.lineWidth = lw * .9; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * U * .16, ty + 10); g.lineTo(cx + s * U * .2, ty + U * .62); g.stroke(); }
+      g.fillStyle = INK; for (const s of [-1, 1]) { g.beginPath(); g.arc(cx + s * U * .2, ty + U * .66, 7, 0, 6.29); g.fill(); }
+    } else if (L.top === 'bomber') {                            // ribbed collar and hem in the trim colour, a zip, a sleeve-pocket patch
+      const rib = (y, h) => { block(g, cx - U + 3, y, 2 * U - 6, h, L.trim, { r: 6, lit, lw: lw * .8, dark: p.shade }); g.strokeStyle = shade(L.trim, .6); g.lineWidth = 3; for (let x = cx - U + 20; x < cx + U - 10; x += 18) { g.beginPath(); g.moveTo(x, y + 6); g.lineTo(x, y + h - 6); g.stroke(); } };
+      rib(ty + 2 * U - U * .22, U * .22);
+      g.beginPath(); g.roundRect(cx - U * .5, ty - 8, U, U * .26, 14); g.fillStyle = L.trim; g.fill(); g.strokeStyle = INK; g.lineWidth = lw * .8; g.stroke();
+      g.strokeStyle = '#c8c6d0'; g.lineWidth = lw * .6; g.beginPath(); g.moveTo(cx + 6, ty + U * .2); g.lineTo(cx + 6, ty + U * 1.78); g.stroke();
+      g.fillStyle = '#e6e2ee'; g.beginPath(); g.roundRect(cx - U * .7, ty + U * .45, U * .38, U * .26, 6); g.fill(); g.strokeStyle = INK; g.lineWidth = lw * .5; g.stroke();
+    }
     if (L.shirt) {                                              // an open jacket: a shirt strip, maybe a tie
       g.save(); g.beginPath(); g.moveTo(cx - U * .36, ty + 4); g.lineTo(cx + U * .36, ty + 4); g.lineTo(cx + U * .22, ty + 2 * U - 4); g.lineTo(cx - U * .22, ty + 2 * U - 4); g.closePath();
       g.fillStyle = L.shirt; g.fill(); g.strokeStyle = INK; g.lineWidth = lw * .6; g.stroke();
@@ -101,7 +120,9 @@ export class Blocky extends Toon {
     if (L.hair === 'bacon') bacon(g, hw, hh, L.hairColor, turn, lw, 'back');
     head(g, hw, hh, L.skin, { lit, lw, dark: p.shade, rim: p.rim, turn });
     if (L.hair === 'bacon') bacon(g, hw, hh, L.hairColor, turn, lw, 'front');
+    if (L.hair === 'short') shortHair(g, hw, hh, L.hairColor, turn, lw);
     if (L.hat === 'crown') crown(g, hw, hh, lw, lit);
+    if (L.hat === 'cap') cap(g, hw, hh, L, turn, lw, lit);
     face(g, hw, hh, p, L, turn, lw);
     if (p.sweat) { g.globalAlpha = Math.min(1, p.sweat); g.fillStyle = '#8fd0ff'; g.strokeStyle = INK; g.lineWidth = lw * .7;
       g.beginPath(); g.moveTo(hw * .44, -hh * .36); g.quadraticCurveTo(hw * .6, -hh * .12, hw * .47, -hh * .06); g.quadraticCurveTo(hw * .34, -hh * .12, hw * .44, -hh * .36); g.fill(); g.stroke(); g.globalAlpha = 1; }
@@ -164,7 +185,7 @@ function hexA(hex, a) { const c = new THREE.Color(hex); return `rgba(${c.r * 255
 
 function face(g, w, h, f, L, turn, lw) {
   const E = EXPR[f.expr] || EXPR.neutral, tv = clamp(f.lookY || 0, -1, 1);
-  const fx = turn * w * .12, fy = tv * h * .06 + h * .02;
+  const fx = turn * w * .12, fy = tv * h * .06 + h * (L.hat === 'cap' ? .08 : .02);   // under a cap the decal sits lower: brows stay below the brim
   const gx = (f.gazeX ?? turn) * w * .025, gy = (f.gazeY ?? tv) * w * .02;
   const bk = f.blink || 0, shut = bk > .75, half = bk > .25 && !shut, eyeC = L.eye || INK;
   const ey = fy - h * .06;
@@ -267,6 +288,37 @@ function bacon(g, w, h, col = '#8a4a22', turn, lw, layer) {
     strand(g, [[X(x0 * .6), Y(-.7)], [X((x0 + x1) / 2), Y(-.58)], [X(x1), Y(y1)]], ws * .9, col, lw);
   for (const [x0, dx, y1, k] of [[-.28, .2, -.31, .95], [-.04, .22, -.32, 1], [.2, .18, -.34, .85]])
     strand(g, [[X(x0), Y(-.66)], [X(x0 + sg * dx * .5), Y(-.5)], [X(x0 + sg * dx), Y(y1)]], ws * k, col, lw);
+}
+// Short hair in any colour: a cap of hair with a jagged fringe swept toward the look side.
+function shortHair(g, w, h, col = '#3a2a24', turn, lw) {
+  const sg = turn < 0 ? -1 : 1, X = k => k * w, Y = k => k * h;
+  g.beginPath(); g.moveTo(X(-.54), Y(-.12));
+  g.bezierCurveTo(X(-.6), Y(-.66), X(-.2), Y(-.74), X(.06), Y(-.7)); g.bezierCurveTo(X(.4), Y(-.68), X(.62), Y(-.5), X(.54), Y(-.12));
+  for (let i = 0; i <= 6; i++) { const u = i / 6, x = .48 - u * .96; g.lineTo(X(x + sg * .04), Y(i % 2 ? -.36 : -.29)); }
+  g.closePath(); const gr = g.createLinearGradient(0, Y(-.72), 0, Y(-.12)); gr.addColorStop(0, shade(col, 1.12)); gr.addColorStop(1, shade(col, .78));
+  g.fillStyle = gr; g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
+  g.strokeStyle = shade(col, .6); g.lineWidth = lw * .5; for (const x of [-.25, 0, .25]) { g.beginPath(); g.moveTo(X(x), Y(-.66)); g.quadraticCurveTo(X(x + sg * .08), Y(-.52), X(x + sg * .1), Y(-.38)); g.stroke(); }
+  g.fillStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.ellipse(X(-.18), Y(-.6), X(.16), Y(.04), -.2, 0, 6.29); g.fill();
+}
+// A baseball cap seen from the front: a dome with panel seams and a button, the brim as a wide flat band over the brows,
+// and a glowing letter on the front (a soft halo painted around it: the card cannot bloom).
+function cap(g, w, h, L, turn, lw, lit) {
+  const col = L.capColor || '#1a1a20', X = k => k * w, Y = k => k * h, sg = turn < 0 ? -1 : 1;
+  const dome = () => { g.beginPath(); g.moveTo(X(-.56), Y(-.26)); g.bezierCurveTo(X(-.6), Y(-.82), X(.6), Y(-.82), X(.56), Y(-.26)); g.closePath(); };
+  dome(); let gr = g.createLinearGradient(X(lit < 0 ? -.5 : .5), 0, X(lit < 0 ? .5 : -.5), 0); gr.addColorStop(0, shade(col, 1.9)); gr.addColorStop(.5, col); gr.addColorStop(1, shade(col, .8));
+  g.fillStyle = gr; g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
+  g.save(); dome(); g.clip(); g.strokeStyle = shade(col, 2.4); g.lineWidth = lw * .45;
+  for (const x of [-.24, .24]) { g.beginPath(); g.moveTo(X(0), Y(-.64)); g.quadraticCurveTo(X(x * 1.1), Y(-.5), X(x * 1.2), Y(-.26)); g.stroke(); } g.restore();
+  g.fillStyle = shade(col, 1.6); g.beginPath(); g.ellipse(0, Y(-.68), X(.05), Y(.025), 0, 0, 6.29); g.fill(); g.strokeStyle = INK; g.lineWidth = lw * .5; g.stroke();
+  // the letter with its glow
+  const lc = L.logoColor || '#3dff6e', ly = Y(-.47);
+  g.font = `900 ${h * .25}px "Segoe UI Black", "Arial Black", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.save(); g.shadowColor = lc; g.fillStyle = lc; for (const bl of [.3, .18, .08]) { g.shadowBlur = h * bl; g.fillText(L.logo || 'B', turn * X(.05), ly); } g.restore();   // three halos: a wide soft one and a tight bright one
+  g.fillStyle = '#e8ffee'; g.fillText(L.logo || 'B', turn * X(.05), ly); g.lineWidth = lw * .35; g.strokeStyle = shade(lc, .5); g.strokeText(L.logo || 'B', turn * X(.05), ly);
+  // the brim: wide, flat, shaded underneath, pushed toward where the face looks
+  const bx = sg * Math.abs(turn) * X(.08);
+  g.beginPath(); g.moveTo(bx + X(-.6), Y(-.27)); g.quadraticCurveTo(bx, Y(-.36), bx + X(.6), Y(-.27)); g.quadraticCurveTo(bx + X(.64), Y(-.2), bx + X(.5), Y(-.18)); g.quadraticCurveTo(bx, Y(-.23), bx + X(-.5), Y(-.18)); g.quadraticCurveTo(bx + X(-.64), Y(-.2), bx + X(-.6), Y(-.27)); g.closePath();
+  gr = g.createLinearGradient(0, Y(-.34), 0, Y(-.18)); gr.addColorStop(0, shade(col, 2.2)); gr.addColorStop(1, shade(col, .7)); g.fillStyle = gr; g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
 }
 // A gold crown with volume: a band (lit top lip, shaded bottom), five spikes split into a lit and a shaded half,
 // balls on the tips, cut gems in the band (a dark facet, a light facet, a glint).
