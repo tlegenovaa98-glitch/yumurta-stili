@@ -15,8 +15,8 @@ const D2R = Math.PI / 180, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 // Ready-made looks. Every colour can be overridden per character.
 export const AVATARS = {
   noob:  { skin: '#f5cd30', torso: '#0d69ac', arms: '#f5cd30', legs: '#a4bd47', height: 1.75 },
-  bacon: { skin: '#f5cd30', torso: '#1d1c24', shirt: '#e9e6ef', arms: '#1d1c24', hands: '#f5cd30', legs: '#3b4a7a', hair: 'bacon', hairColor: '#7a4422', height: 1.75 },
-  admin: { skin: '#f5cd30', torso: '#17161d', shirt: '#f2f0f6', tie: '#c8202c', arms: '#17161d', hands: '#f5cd30', legs: '#17161d', eye: '#e0102a', hat: 'crown', height: 1.75 },
+  bacon: { skin: '#f5cd30', torso: '#1d1c24', shirt: '#e9e6ef', arms: '#1d1c24', hands: '#f5cd30', legs: '#3b4a7a', hair: 'bacon', hairColor: '#8a4a22', edge: '#5d5a6a', height: 1.75 },
+  admin: { skin: '#f5cd30', torso: '#17161d', shirt: '#f2f0f6', tie: '#c8202c', arms: '#17161d', hands: '#f5cd30', cuffs: '#ffffff', lapels: '#8a8796', legs: '#17161d', eye: '#e0102a', hat: 'crown', edge: '#5d5a6a', height: 1.75 },
 };
 
 // Decal faces. eye: 'oval' | 'round' (white eye + pupil) | 'happy' (^ arcs) ; lid: share of the eye cut off from the top,
@@ -42,7 +42,16 @@ export function exprAt(t, keys, lead = 2, fps = 30) {
 
 export class Blocky extends Toon {
   constructor(look, scene) { super({ cw: 1400, ...look }, scene); this.blocky = true; }
-  shoulder(side) { return this.toWorld(side * U * 1.5, TORSO + U * .3); }
+  shoulder(side) { return this.toWorld(side * U, TORSO); }
+  // Put a hand ON a world point: returns the arm angle and where to place the figure (x, z) so that the end of the
+  // hand block lands on `target` (e.g. the top of a button). The arm hangs from the top outer corner of the torso.
+  reach(side, target, cam, scale = 1) {
+    const px = this.px * scale, want = SOLE - target.y / px;            // the hand's design y
+    let best = 0, err = 1e9;
+    for (let a = 0; a <= 180; a += .25) { const [, hy] = armEnd(side, a, 0, TORSO); if (Math.abs(hy - want) < err) { err = Math.abs(hy - want); best = a; } }
+    const [hx] = armEnd(side, best, 0, TORSO), ry = Math.atan2(cam.position.x - target.x, cam.position.z - target.z);
+    return { a: best, x: target.x - Math.cos(ry) * hx * px, z: target.z + Math.sin(ry) * hx * px };
+  }
   // p: same keys as Toon.draw where they make sense — mouth, blink, expr, look, lookY, gazeX, gazeY, brow, lean, bob, tilt,
   //    armL/armR ([deg from straight down, + = away from the body]), legL/legR (deg), lit, shade, rim, sweat, flip
   draw(p = {}) {
@@ -61,30 +70,38 @@ export class Blocky extends Toon {
     }
     // torso (+ a side face when the figure turns)
     const ty = TORSO + bob;
-    part(cx - U, ty, 2 * U, 2 * U, L.torso, 14, -turn * .16);
+    const ex = L.edge;
+    block(g, cx - U, ty, 2 * U, 2 * U, L.torso, { r: 14, lit, side: -turn * .16, lw, dark: p.shade, rim: p.rim, edge: ex });
     if (L.shirt) {                                              // an open jacket: a shirt strip, maybe a tie
       g.save(); g.beginPath(); g.moveTo(cx - U * .36, ty + 4); g.lineTo(cx + U * .36, ty + 4); g.lineTo(cx + U * .22, ty + 2 * U - 4); g.lineTo(cx - U * .22, ty + 2 * U - 4); g.closePath();
       g.fillStyle = L.shirt; g.fill(); g.strokeStyle = INK; g.lineWidth = lw * .6; g.stroke();
       if (L.tie) { g.beginPath(); g.moveTo(cx - 18, ty + 6); g.lineTo(cx + 18, ty + 6); g.lineTo(cx + 26, ty + U * 1.1); g.lineTo(cx, ty + U * 1.35); g.lineTo(cx - 26, ty + U * 1.1); g.closePath(); g.fillStyle = L.tie; g.fill(); g.stroke(); }
+      if (L.lapels) for (const s of [-1, 1]) {                  // lapels: a lighter fold with a grey edge, so the jacket reads
+        g.beginPath(); g.moveTo(cx + s * U * .36, ty + 4); g.lineTo(cx + s * U * .78, ty + 4); g.lineTo(cx + s * U * .42, ty + U * .55); g.lineTo(cx + s * U * .3, ty + U * 1.15); g.closePath();
+        g.fillStyle = shade(L.torso, 1.9); g.fill(); g.strokeStyle = L.lapels; g.lineWidth = lw * .7; g.stroke();
+      }
       g.restore();
     }
-    // arms: one block each, pivot at the shoulder; the hand end in the skin colour when the sleeves are not skin
+    // arms: one block each, hung from the top outer corner of the torso (the shoulder joint); hands in skin colour, white cuffs
     const hands = {};
     for (const s of [-1, 1]) {
-      const a = (p[s < 0 ? 'armL' : 'armR'] || [4])[0], px = cx + s * U * 1.5, py = ty + U * .3, ang = -s * a * D2R;
-      g.save(); g.translate(px, py); g.rotate(ang);
-      part(-U / 2, -U * .3, U, 2 * U, L.arms, 12);
-      if (L.hands && L.hands !== L.arms) part(-U / 2, U * 1.3, U, U * .4, L.hands, 10);
+      const a = (p[s < 0 ? 'armL' : 'armR'] || [4])[0], ang = -s * a * D2R;
+      g.save(); g.translate(cx + s * U, ty); g.rotate(ang);
+      const x0 = s < 0 ? -U : 0;
+      block(g, x0, 0, U, 2 * U, L.arms, { r: 12, lit, lw, dark: p.shade, rim: p.rim, edge: ex });
+      if (L.cuffs) block(g, x0 - 3, U * 1.5, U + 6, U * .14, L.cuffs, { r: 6, lit, lw: lw * .8, dark: p.shade });
+      if (L.hands && L.hands !== L.arms) block(g, x0 + 4, U * 1.64, U - 8, U * .36, L.hands, { r: 14, lit, lw, dark: p.shade, rim: p.rim });
       g.restore();
-      const hy = U * 1.55; hands[s < 0 ? 'L' : 'R'] = [px - Math.sin(ang) * hy, py + Math.cos(ang) * hy];
+      hands[s < 0 ? 'L' : 'R'] = armEnd(s, a, cx, ty);
     }
-    this.hands = hands; this.shY = ty + U * .3;
+    this.hands = hands; this.shY = ty;
     // head: a rounded square with a side face toward the turn, the decal slid toward the look
     const hw = U * 1.2, hh = U * 1.15, hx = cx, hy = ty - hh / 2 - 4;
     g.save(); g.translate(hx, hy); g.rotate((p.tilt || 0) * D2R);
-    part(-hw / 2, -hh / 2, hw, hh, L.skin, 30, -turn * .2);
-    if (L.hair === 'bacon') bacon(g, hw, hh, L.hairColor, turn, lw);
-    if (L.hat === 'crown') crown(g, hw, hh, lw);
+    if (L.hair === 'bacon') bacon(g, hw, hh, L.hairColor, turn, lw, 'back');
+    head(g, hw, hh, L.skin, { lit, lw, dark: p.shade, rim: p.rim, turn });
+    if (L.hair === 'bacon') bacon(g, hw, hh, L.hairColor, turn, lw, 'front');
+    if (L.hat === 'crown') crown(g, hw, hh, lw, lit);
     face(g, hw, hh, p, L, turn, lw);
     if (p.sweat) { g.globalAlpha = Math.min(1, p.sweat); g.fillStyle = '#8fd0ff'; g.strokeStyle = INK; g.lineWidth = lw * .7;
       g.beginPath(); g.moveTo(hw * .44, -hh * .36); g.quadraticCurveTo(hw * .6, -hh * .12, hw * .47, -hh * .06); g.quadraticCurveTo(hw * .34, -hh * .12, hw * .44, -hh * .36); g.fill(); g.stroke(); g.globalAlpha = 1; }
@@ -96,7 +113,9 @@ export class Blocky extends Toon {
 // One plastic block seen from the front: flat colour, a cool shaded band on the side away from the light, a hard
 // specular strip on the lit top corner (shiny plastic), an optional side face (side: share of w, sign = which side),
 // and the ink outline.
-function block(g, x, y, w, h, col, { r = 10, lit = -1, side = 0, lw = 7, dark, rim } = {}) {
+// the end of an arm hung from the torso corner (cx ± U, top) and swung by a degrees: the middle of the hand's bottom face
+function armEnd(s, a, cx, top) { const ang = -s * a * D2R, lx = s * U / 2, ly = 2 * U; return [cx + s * U + Math.cos(ang) * lx - Math.sin(ang) * ly, top + Math.sin(ang) * lx + Math.cos(ang) * ly]; }
+function block(g, x, y, w, h, col, { r = 10, lit = -1, side = 0, lw = 7, dark, rim, edge } = {}) {
   const sw = Math.abs(side) * w, sx = side < 0 ? x - sw : x + w;
   const cool = dark ? mix(shade(col, .74), dark, .25) : mix(shade(col, .72), '#3c3f9a', .16);   // shadows keep the hue and go cooler
   if (sw > 2) {                                                // the side of the block: darker, a little shorter (perspective)
@@ -112,6 +131,31 @@ function block(g, x, y, w, h, col, { r = 10, lit = -1, side = 0, lw = 7, dark, r
   g.fillStyle = 'rgba(255,255,255,.32)';                       // plastic shine: a hard strip near the lit top edge
   g.beginPath(); g.roundRect(lit < 0 ? x + w * .1 : x + w * .45, y + h * .06, w * .45, Math.min(h * .07, 16), 8); g.fill();
   if (rim && rim.a) { const gr2 = g.createLinearGradient(lit < 0 ? x : x + w, 0, lit < 0 ? x + w * .4 : x + w * .6, 0); gr2.addColorStop(0, rim.color); gr2.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = rim.a; g.fillStyle = gr2; g.fillRect(x, y, w, h); g.globalAlpha = 1; }
+  if (edge) { g.strokeStyle = edge; g.lineWidth = lw * .55; g.beginPath(); g.roundRect(x + lw * 1.1, y + lw * 1.1, w - lw * 2.2, h - lw * 2.2, Math.max(2, r - lw)); g.stroke(); }   // a grey seam: dark parts stay apart
+  g.restore();
+  path(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
+}
+// The head: a barrel (a short upright cylinder) seen from the front: straight-ish sides that bulge a little, corners
+// rounded by ~30 % of the width. Cylinder shading runs across (lit side bright, a soft vertical highlight strip, the far
+// side cool), with a darker underside where the head curves away.
+function head(g, w, h, col, { lit = -1, lw = 7, dark, rim, turn = 0 } = {}) {
+  const r = w * .3, b = w * .035, x0 = -w / 2, x1 = w / 2, y0 = -h / 2, y1 = h / 2;
+  const path = () => { g.beginPath(); g.moveTo(x0 + r, y0); g.quadraticCurveTo(0, y0 - b * .6, x1 - r, y0); g.quadraticCurveTo(x1, y0, x1 + b * .2, y0 + r);
+    g.quadraticCurveTo(x1 + b, 0, x1 + b * .2, y1 - r); g.quadraticCurveTo(x1, y1, x1 - r, y1); g.quadraticCurveTo(0, y1 + b * .6, x0 + r, y1);
+    g.quadraticCurveTo(x0, y1, x0 - b * .2, y1 - r); g.quadraticCurveTo(x0 - b, 0, x0 - b * .2, y0 + r); g.quadraticCurveTo(x0, y0, x0 + r, y0); g.closePath(); };
+  const cool = dark ? mix(shade(col, .74), dark, .25) : mix(shade(col, .7), '#3c3f9a', .18);
+  path(); g.fillStyle = col; g.fill();
+  g.save(); path(); g.clip();
+  const ls = lit - turn * .4;                                    // turning slides the light across the cylinder
+  let gr = g.createLinearGradient(ls < 0 ? x0 : x1, 0, ls < 0 ? x1 : x0, 0);
+  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.58, 'rgba(255,255,255,0)'); gr.addColorStop(.8, hexA(cool, .5)); gr.addColorStop(1, hexA(cool, .85));
+  g.fillStyle = gr; g.fillRect(x0 - b, y0 - b, w + 2 * b, h + 2 * b);
+  gr = g.createLinearGradient(0, y1 - h * .22, 0, y1); gr.addColorStop(0, hexA(cool, 0)); gr.addColorStop(1, hexA(cool, .55));
+  g.fillStyle = gr; g.fillRect(x0 - b, y0, w + 2 * b, h + b);
+  const hx = (ls < 0 ? -1 : 1) * w * .3;                         // the side highlight: a soft wide band and a crisp core
+  g.filter = `blur(${w * .03}px)`; g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.roundRect(hx - w * .07, y0 + h * .16, w * .14, h * .62, w * .07); g.fill();
+  g.filter = 'none'; g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.roundRect(hx - w * .025, y0 + h * .22, w * .05, h * .36, w * .025); g.fill();
+  if (rim && rim.a) { gr = g.createLinearGradient(lit < 0 ? x0 : x1, 0, 0, 0); gr.addColorStop(0, rim.color); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = rim.a; g.fillStyle = gr; g.fillRect(x0 - b, y0 - b, w + 2 * b, h + 2 * b); g.globalAlpha = 1; }
   g.restore();
   path(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
 }
@@ -180,26 +224,76 @@ function face(g, w, h, f, L, turn, lw) {
   }
 }
 
-// messy brown hair: a spiky cap and a fringe swept to one side (kept above the brows)
-function bacon(g, w, h, col = '#7a4422', turn, lw) {
-  const R = rng(5), top = -h * .5, sgn = turn < 0 ? -1 : 1;
-  g.beginPath(); g.moveTo(-w * .62, -h * .05);
-  for (let i = 0; i <= 12; i++) { const u = i / 12, x = -w * .62 + u * w * 1.24, sp = i % 2 ? 0 : h * (.16 + R() * .14); g.lineTo(x + (i % 2 ? 0 : sgn * 10), top - sp - (i % 2 ? h * .02 : 0)); }
-  g.lineTo(w * .62, -h * .05); g.lineTo(w * .5, -h * .28);
-  g.quadraticCurveTo(sgn * w * .1, -h * .2, -sgn * w * .2, -h * .38);     // the fringe line, high on the forehead
-  g.lineTo(-w * .5, -h * .3); g.closePath();
-  g.fillStyle = col; g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
-  g.strokeStyle = shade(col, .62); g.lineWidth = lw * .6;
-  for (const x of [-.3, -.05, .2, .4]) { g.beginPath(); g.moveTo(w * x, top - h * .05); g.quadraticCurveTo(w * (x + .06 * sgn), top + h * .06, w * (x + .1 * sgn), -h * .3); g.stroke(); }
+// Bacon hair: wavy brown strands ("rashers"), each a ribbon with a lighter fat stripe down its middle and an ink edge.
+// 'back' = the long strands that hang beside the head (drawn behind it), 'front' = the cap and the fringe over the forehead
+// (its tips stop above the brows).
+function strand(g, pts, wid, col, lw, wave = 1) {
+  // pts: centre line [[x,y]...]; the ribbon wobbles (wave) like a bacon rasher and tapers to a rounded tip
+  const n = 24, P = [];
+  for (let i = 0; i <= n; i++) {
+    const u = i / n, k = u * (pts.length - 1), j = Math.min(pts.length - 2, Math.floor(k)), f = k - j;
+    const a = pts[j], c = pts[j + 1]; P.push([a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f, u]);
+  }
+  const L = [], Rr = [];
+  for (let i = 0; i <= n; i++) {
+    const p = P[i], q = P[Math.min(n, i + 1)], o = P[Math.max(0, i - 1)], dx = q[0] - o[0], dy = q[1] - o[1], d = Math.hypot(dx, dy) || 1;
+    const nx = -dy / d, ny = dx / d, wv = Math.sin(p[2] * Math.PI * 3) * wid * .22 * wave, hw = wid / 2 * (1 - .55 * p[2] ** 2);
+    L.push([p[0] + nx * (hw + wv), p[1] + ny * (hw + wv)]); Rr.push([p[0] - nx * (hw - wv), p[1] - ny * (hw - wv)]);
+  }
+  const ribbon = () => { g.beginPath(); L.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); for (let i = n; i >= 0; i--) g.lineTo(...Rr[i]); g.closePath(); };
+  ribbon(); g.fillStyle = col; g.fill();
+  g.save(); ribbon(); g.clip(); g.strokeStyle = shade(col, 1.45); g.lineWidth = wid * .18;          // the fat stripe
+  g.beginPath(); P.forEach(([x, y, u], i) => { const w = Math.sin(u * Math.PI * 3) * wid * .12; i ? g.lineTo(x + w, y) : g.moveTo(x + w, y); }); g.stroke();
+  g.strokeStyle = shade(col, .66); g.lineWidth = wid * .08; g.beginPath(); L.forEach(([x, y], i) => { const m = [(x + P[i][0]) / 2, (y + P[i][1]) / 2]; i ? g.lineTo(...m) : g.moveTo(...m); }); g.stroke();
+  g.restore();
+  ribbon(); g.strokeStyle = INK; g.lineWidth = lw * .8; g.stroke();
 }
-function crown(g, w, h, lw) {
-  const y = -h * .5, cw = w * .72;
-  g.beginPath(); g.moveTo(-cw / 2, y + 8);
-  for (let i = 0; i <= 4; i++) { const x = -cw / 2 + i * cw / 4; g.lineTo(x, y - h * (i % 2 ? .22 : .42)); if (i < 4) g.lineTo(x + cw / 8, y - h * .14); }
-  g.lineTo(cw / 2, y + 8); g.closePath();
-  g.fillStyle = '#f4c430'; g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
-  g.fillStyle = '#ffe58a'; g.fillRect(-cw / 2 + 6, y - h * .1, cw - 12, 10);
-  for (const [x, c] of [[-.3, '#e0102a'], [0, '#2f7fff'], [.3, '#e0102a']]) { g.fillStyle = c; g.beginPath(); g.arc(x * cw, y - h * .06, 13, 0, 6.29); g.fill(); g.lineWidth = lw * .6; g.stroke(); }
+function bacon(g, w, h, col = '#8a4a22', turn, lw, layer) {
+  const sg = turn < 0 ? -1 : 1, X = k => k * w, Y = k => k * h, ws = w * .2;
+  if (layer === 'back') {
+    for (const s of [-1, 1]) {
+      strand(g, [[X(s * .3), Y(-.5)], [X(s * .56), Y(-.3)], [X(s * .62), Y(-.02)], [X(s * .58), Y(.22)]], ws * 1.05, shade(col, .86), lw);
+      strand(g, [[X(s * .12), Y(-.56)], [X(s * .5), Y(-.42)], [X(s * .66), Y(-.18)], [X(s * .66), Y(.08)]], ws, col, lw);
+    }
+    return;
+  }
+  // the cap: a wavy dome over the crown
+  g.beginPath(); g.moveTo(X(-.56), Y(-.18));
+  g.bezierCurveTo(X(-.62), Y(-.62), X(-.3), Y(-.76), X(0), Y(-.72)); g.bezierCurveTo(X(.3), Y(-.76), X(.62), Y(-.62), X(.56), Y(-.18));
+  g.bezierCurveTo(X(.4), Y(-.36), X(-.4), Y(-.36), X(-.56), Y(-.18)); g.closePath();
+  g.fillStyle = shade(col, .92); g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
+  // rashers across the top, then the fringe sweeping onto the forehead toward the look side
+  for (const [x0, x1, y1] of [[-.4, -.56, -.2], [-.15, -.42, -.32], [.12, .45, -.3], [.36, .58, -.16]])
+    strand(g, [[X(x0 * .6), Y(-.7)], [X((x0 + x1) / 2), Y(-.58)], [X(x1), Y(y1)]], ws * .9, col, lw);
+  for (const [x0, dx, y1, k] of [[-.28, .2, -.31, .95], [-.04, .22, -.32, 1], [.2, .18, -.34, .85]])
+    strand(g, [[X(x0), Y(-.66)], [X(x0 + sg * dx * .5), Y(-.5)], [X(x0 + sg * dx), Y(y1)]], ws * k, col, lw);
+}
+// A gold crown with volume: a band (lit top lip, shaded bottom), five spikes split into a lit and a shaded half,
+// balls on the tips, cut gems in the band (a dark facet, a light facet, a glint).
+function crown(g, w, h, lw, lit = -1) {
+  const y = -h * .47, cw = w * .78, bh = h * .2, top = y - bh, G = '#f4c430', GL = '#ffe27a', GD = '#c08a12', GDD = '#8a5e0c';
+  const spikes = 5;
+  for (let i = 0; i < spikes; i++) {
+    const xc = -cw / 2 + cw * (i + .5) / spikes, hw2 = cw / spikes * .55, tip = top - h * (i % 2 ? .2 : .32), lsd = lit < 0 ? -1 : 1;
+    g.beginPath(); g.moveTo(xc - hw2, top + 2); g.lineTo(xc, tip); g.lineTo(xc, top + 2); g.closePath(); g.fillStyle = lsd < 0 ? GL : GD; g.fill();
+    g.beginPath(); g.moveTo(xc + hw2, top + 2); g.lineTo(xc, tip); g.lineTo(xc, top + 2); g.closePath(); g.fillStyle = lsd < 0 ? GD : GL; g.fill();
+    g.beginPath(); g.moveTo(xc - hw2, top + 2); g.lineTo(xc, tip); g.lineTo(xc + hw2, top + 2); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
+    g.strokeStyle = GDD; g.lineWidth = lw * .35; g.beginPath(); g.moveTo(xc, tip + 6); g.lineTo(xc, top); g.stroke();
+    g.beginPath(); g.arc(xc, tip - 9, 11, 0, 6.29); g.fillStyle = G; g.fill(); g.strokeStyle = INK; g.lineWidth = lw * .8; g.stroke();
+    g.fillStyle = '#fff6c8'; g.beginPath(); g.arc(xc + lit * 4, tip - 13, 3.5, 0, 6.29); g.fill();
+  }
+  const band = () => { g.beginPath(); g.moveTo(-cw / 2, top); g.quadraticCurveTo(0, top + 8, cw / 2, top); g.lineTo(cw / 2 + 4, y); g.quadraticCurveTo(0, y + 10, -cw / 2 - 4, y); g.closePath(); };
+  band(); let gr = g.createLinearGradient(0, top, 0, y); gr.addColorStop(0, GL); gr.addColorStop(.35, G); gr.addColorStop(1, GD); g.fillStyle = gr; g.fill();
+  g.save(); band(); g.clip(); gr = g.createLinearGradient(lit < 0 ? -cw / 2 : cw / 2, 0, lit < 0 ? cw / 2 : -cw / 2, 0); gr.addColorStop(.55, 'rgba(138,94,12,0)'); gr.addColorStop(1, 'rgba(138,94,12,.55)'); g.fillStyle = gr; g.fillRect(-cw, top - 10, cw * 2, bh + 30);
+  g.fillStyle = 'rgba(255,250,220,.7)'; g.fillRect(-cw / 2, top + 6, cw, 5); g.restore();
+  band(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
+  for (const [x, c] of [[-.3, '#e0102a'], [0, '#2f7fff'], [.3, '#1fb85a']]) {
+    const gx = x * cw, gy = (top + y) / 2 + 3, r = bh * .32;
+    g.beginPath(); g.moveTo(gx, gy - r); g.lineTo(gx + r * .85, gy); g.lineTo(gx, gy + r); g.lineTo(gx - r * .85, gy); g.closePath();
+    g.fillStyle = c; g.fill(); g.strokeStyle = INK; g.lineWidth = lw * .6; g.stroke();
+    g.fillStyle = shade(c, .55); g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx + r * .85 * -lit, gy); g.lineTo(gx, gy + r); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.moveTo(gx + lit * r * .3, gy - r * .45); g.lineTo(gx + lit * r * .55, gy - r * .1); g.lineTo(gx + lit * r * .2, gy - r * .1); g.closePath(); g.fill();
+  }
 }
 
 // ------------------------------------------------------------------ the brick world
@@ -246,7 +340,7 @@ export function blockTree({ s = 1, seed = 1, leaves = '#3f9e3a', trunk = '#7a4a2
 export function blockHouse({ w = 6, d = 5, h = 3.2, wall = '#f2e6c8', roof = '#d0413a', door = '#8a4f2a', glass = '#8fd3ff', trim = '#ffffff', seed = 3 } = {}) {
   const g = new THREE.Group();
   g.add(brick(w, h, d, wall, { seed }));
-  for (let i = 0; i < 3; i++) g.add(brick(w + .4 - i * w * .3, .5, d + .4 - i * d * .3, shade(roof, 1 - i * .06), { y: h + i * .5, seed: seed + i }));
+  for (let i = 0; i < 3; i++) g.add(brick(w + .4 - i * w * .3, .5, d + .4 - i * d * .3, shade(roof, 1 - i * .06), { y: h + i * .5, seed: seed + i, studs: true }));
   const front = (bw, bh, by, bx, col, depth = .12) => { const m = brick(bw, bh, depth, col, { x: bx, y: by, z: d / 2 + depth / 2 + .05 }); g.add(m); return m; };
   front(1.1, 2.0, 0, 0, door, .14);
   for (const sx of [-1, 1]) { front(1.3, 1.1, 1.4, sx * w * .3, trim, .1); front(1.06, .86, 1.52, sx * w * .3, glass, .16); }
@@ -261,9 +355,15 @@ export function skyDome({ top = '#3d8ff0', horizon = '#cfeaff', r = 180 } = {}) 
   const m = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: false }));
   m.renderOrder = -10; return m;
 }
-// A block cloud: three flat white boxes.
+// A block cloud: a cluster of chunky white boxes (a big core, smaller puffs on top and at the ends). Lit by the sun,
+// painted with their own light (unlit): white tops, pale blue sides, a deeper blue underside, so they stay white in any sun.
 export function blockCloud({ s = 1, seed = 1 } = {}) {
-  const g = new THREE.Group(), R = rng(seed), m = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#8fa8d8', emissiveIntensity: .35 });
-  for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry((3 + R() * 3) * s, (1 + R()) * s, (2.5 + R() * 2) * s), m); b.position.set((i - 1) * 2.6 * s, R() * .6 * s, (R() - .5) * s); g.add(b); }
+  const c = (r, gg, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(r, gg, b) });   // linear = displayed (no sRGB encode)
+  const side = c(.86, .91, 1), m = [side, c(.8, .87, .99), c(1, 1, 1), c(.66, .76, .95), c(.93, .96, 1), side];
+  const g = new THREE.Group(), R = rng(seed);
+  const box = (w, h, d, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w * s, h * s, d * s), m); b.position.set(x * s, y * s, z * s); g.add(b); };
+  box(9 + R() * 3, 2.2, 5, 0, 0, 0);
+  box(5 + R() * 2, 2.0, 4, -1 + R() * 2, 2, .3); box(3, 1.6, 3.4, 2.5 + R(), 3.4, 0);
+  box(4, 1.6, 3.6, -5.4, -.2, .4); box(4, 1.4, 3.2, 5.6, -.3, -.3);
   return g;
 }
