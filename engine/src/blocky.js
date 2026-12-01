@@ -13,6 +13,12 @@ const U = 165, SOLE = 1000, LEG = SOLE - 2 * U, TORSO = LEG - 2 * U;      // leg
 // R15 body (the default; body: 'r6' keeps the old square one): rounded shoulders, a torso that narrows to the waist,
 // a lower torso in the trouser colour with a belt, upper arm + forearm + hand, thigh + shin + shoe. Lengths in units of U.
 const A1 = 1.0, A2 = .95, AH = .4, AW = .62, LT = 1.1, LS = 1.0, LSH = .28, BELT = 1.42;
+// R6 Blocky (the default): proportions as sliders — prop: { w: width, legs: leg length, torso: torso height } (1 = standard).
+// The default is the short, wide build: legs 0.8, torso 0.92, width 1.12; the head keeps its size, so it reads bigger.
+function r6dims(L) {
+  const P = L.prop || {}, w = P.w ?? 1.12, LW = U * w, LH = 2 * U * (P.legs ?? .8), TH = 2 * U * (P.torso ?? .92), legTop = SOLE - LH;
+  return { LW, LH, TW: 2 * LW, TH, legTop, ty: legTop - TH, AW: LW, AL: TH };
+}
 const D2R = Math.PI / 180, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // Ready-made looks. Every colour can be overridden per character.
@@ -49,13 +55,13 @@ export function exprAt(t, keys, lead = 2, fps = 30) {
 
 export class Blocky extends Toon {
   constructor(look, scene) { super({ cw: 1400, ...look }, scene); this.blocky = true; }
-  shoulder(side) { return this.look.body === 'r6' ? this.toWorld(side * U, TORSO) : this.toWorld(side * U * .86, TORSO + U * .22); }
+  shoulder(side) { const d = r6dims(this.look); return this.look.body !== 'r15' ? this.toWorld(side * d.TW / 2, d.ty) : this.toWorld(side * U * .86, TORSO + U * .22); }
   // Put a hand ON a world point: returns the arm angle and where to place the figure (x, z) so that the end of the
   // hand block lands on `target` (e.g. the top of a button). The arm hangs from the top outer corner of the torso.
   reach(side, target, cam, scale = 1) {
     const px = this.px * scale, want = SOLE - target.y / px;            // the hand's design y
     let best = 0, err = 1e9;
-    const end = this.look.body === 'r6' ? a => armEnd(side, a, 0, TORSO) : a => r15Arm(side, a, 6, 0, TORSO).end;   // a reaching arm stays almost straight
+    const d = r6dims(this.look), end = this.look.body !== 'r15' ? a => armEnd(side, a, 0, d.ty, d) : a => r15Arm(side, a, 6, 0, TORSO).end;   // a reaching arm stays almost straight
     for (let a = 0; a <= 180; a += .25) { const [, hy] = end(a); if (Math.abs(hy - want) < err) { err = Math.abs(hy - want); best = a; } }
     const [hx] = end(best), ry = Math.atan2(cam.position.x - target.x, cam.position.z - target.z);
     return { a: best, b: 6, x: target.x - Math.cos(ry) * hx * px, z: target.z + Math.sin(ry) * hx * px };
@@ -71,8 +77,8 @@ export class Blocky extends Toon {
     g.lineJoin = 'round'; g.lineCap = 'round';
     const turn = clamp(p.look || 0, -1, 1), bob = p.bob || 0, lw = L.line ?? 7;
     const part = (x, y, w, h, col, r, side = 0) => block(g, x, y, w, h, col, { r, lit, side, lw, dark: p.shade, rim: p.rim });
-    const r15 = L.body !== 'r6', sh = { lit, lw, dark: p.shade, rim: p.rim };
-    const ty = TORSO + bob, ex = L.edge;
+    const r15 = L.body === 'r15', sh = { lit, lw, dark: p.shade, rim: p.rim }, Dm = r6dims(L);
+    const ty = (r15 ? TORSO : Dm.ty) + bob, ex = L.edge, hT = r15 ? U : Dm.TW / 2;
     if (r15) {
       // legs: thigh, shin, shoe, swinging from the hip (legL / legR deg, legBendL / legBendR at the knee)
       for (const s of [-1, 1]) {
@@ -86,11 +92,11 @@ export class Blocky extends Toon {
         g.restore();
       }
     } else for (const s of [-1, 1]) {
-      g.save(); g.translate(cx + s * U / 2, LEG); g.rotate(-s * (p[s < 0 ? 'legL' : 'legR'] || 0) * D2R);
-      part(-U / 2 + s * 1, 0, U - 2, 2 * U - 2, L.legs, 10); g.restore();
+      g.save(); g.translate(cx + s * Dm.LW / 2, Dm.legTop + bob * .5); g.rotate(-s * (p[s < 0 ? 'legL' : 'legR'] || 0) * D2R);
+      part(-Dm.LW / 2 + s * 1, 0, Dm.LW - 2, Dm.LH - 2 - bob * .5, L.legs, 10); g.restore();
     }
     // torso: R15 = shoulders, waist, a lower torso in the trouser colour under a belt; R6 = a block (+ a side face when turned)
-    const bot = r15 ? ty + U * BELT : ty + 2 * U;
+    const bot = r15 ? ty + U * BELT : ty + Dm.TH;
     const torsoPath = () => { const X = k => cx + k * U, Y = k => ty + k * U; g.beginPath();
       g.moveTo(X(-.55), Y(0)); g.lineTo(X(.55), Y(0)); g.quadraticCurveTo(X(1.02), Y(0), X(1.0), Y(.4));
       g.quadraticCurveTo(X(.97), Y(.95), X(.82), Y(1.3)); g.quadraticCurveTo(X(.9), Y(1.5), X(.9), Y(1.8)); g.quadraticCurveTo(X(.9), Y(2), X(.68), Y(2));
@@ -108,14 +114,14 @@ export class Blocky extends Toon {
         g.fillStyle = '#c9c6d2'; g.fillRect(cx - U * .09, bot - U * .02, U * .18, U * .08);                     // the buckle
       });
       g.save(); torsoPath(); g.clip();                                                                            // the clothes stay inside the torso
-    } else { block(g, cx - U, ty, 2 * U, 2 * U, L.torso, { r: 14, lit, side: -turn * .16, lw, dark: p.shade, rim: p.rim, edge: ex }); g.save(); }
+    } else { block(g, cx - Dm.TW / 2, ty, Dm.TW, Dm.TH, L.torso, { r: 14, lit, side: -turn * .16, lw, dark: p.shade, rim: p.rim, edge: ex }); g.save(); }
     if (L.top === 'hoodie') {                                   // a kangaroo pocket, two strings
       g.beginPath(); g.moveTo(cx - U * .55, bot - U * .03); g.lineTo(cx - U * .45, bot - U * .58); g.lineTo(cx + U * .45, bot - U * .58); g.lineTo(cx + U * .55, bot - U * .03);
       g.fillStyle = shade(L.torso, .9); g.fill(); g.strokeStyle = ex || shade(L.torso, .55); g.lineWidth = lw * .6; g.stroke();
       g.strokeStyle = '#f4f2f8'; g.lineWidth = lw * .9; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * U * .16, ty + 10); g.lineTo(cx + s * U * .2, ty + U * .62); g.stroke(); }
       g.fillStyle = INK; for (const s of [-1, 1]) { g.beginPath(); g.arc(cx + s * U * .2, ty + U * .66, 7, 0, 6.29); g.fill(); }
     } else if (L.top === 'bomber') {                            // ribbed collar and hem in the trim colour, a zip, a sleeve-pocket patch
-      const rib = (y, h) => { block(g, cx - U + 3, y, 2 * U - 6, h, L.trim, { r: 6, lit, lw: lw * .8, dark: p.shade }); g.strokeStyle = shade(L.trim, .6); g.lineWidth = 3; for (let x = cx - U + 20; x < cx + U - 10; x += 18) { g.beginPath(); g.moveTo(x, y + 6); g.lineTo(x, y + h - 6); g.stroke(); } };
+      const rib = (y, h) => { block(g, cx - hT + 3, y, 2 * hT - 6, h, L.trim, { r: 6, lit, lw: lw * .8, dark: p.shade }); g.strokeStyle = shade(L.trim, .6); g.lineWidth = 3; for (let x = cx - hT + 20; x < cx + hT - 10; x += 18) { g.beginPath(); g.moveTo(x, y + 6); g.lineTo(x, y + h - 6); g.stroke(); } };
       rib(bot - U * .22, U * .22);
       g.beginPath(); g.roundRect(cx - U * .5, ty - 8, U, U * .26, 14); g.fillStyle = L.trim; g.fill(); g.strokeStyle = INK; g.lineWidth = lw * .8; g.stroke();
       g.strokeStyle = '#c8c6d0'; g.lineWidth = lw * .6; g.beginPath(); g.moveTo(cx + 6, ty + U * .2); g.lineTo(cx + 6, ty + U * 1.78); g.stroke();
@@ -149,13 +155,14 @@ export class Blocky extends Toon {
       hands[s < 0 ? 'L' : 'R'] = J.end;
     } else for (const s of [-1, 1]) {
       const a = (p[s < 0 ? 'armL' : 'armR'] || [4])[0], ang = -s * a * D2R;
-      g.save(); g.translate(cx + s * U, ty); g.rotate(ang);
-      const x0 = s < 0 ? -U : 0;
-      block(g, x0, 0, U, 2 * U, L.arms, { r: 12, lit, lw, dark: p.shade, rim: p.rim, edge: ex });
-      if (L.cuffs) block(g, x0 - 3, U * 1.5, U + 6, U * .14, L.cuffs, { r: 6, lit, lw: lw * .8, dark: p.shade });
-      if (L.hands && L.hands !== L.arms) block(g, x0 + 4, U * 1.64, U - 8, U * .36, L.hands, { r: 14, lit, lw, dark: p.shade, rim: p.rim });
+      const { AW: aw, AL: al } = Dm;
+      g.save(); g.translate(cx + s * Dm.TW / 2, ty); g.rotate(ang);
+      const x0 = s < 0 ? -aw : 0;
+      block(g, x0, 0, aw, al, L.arms, { r: 12, lit, lw, dark: p.shade, rim: p.rim, edge: ex });
+      if (L.cuffs) block(g, x0 - 3, al * .74, aw + 6, al * .075, L.cuffs, { r: 6, lit, lw: lw * .8, dark: p.shade });
+      if (L.hands && L.hands !== L.arms) block(g, x0 + 4, al * .81, aw - 8, al * .19, L.hands, { r: 14, lit, lw, dark: p.shade, rim: p.rim });
       g.restore();
-      hands[s < 0 ? 'L' : 'R'] = armEnd(s, a, cx, ty);
+      hands[s < 0 ? 'L' : 'R'] = armEnd(s, a, cx, ty, Dm);
     }
     this.hands = hands; this.shY = r15 ? ty + U * .22 : ty;
     // head: a rounded square with a side face toward the turn, the decal slid toward the look
@@ -179,7 +186,7 @@ export class Blocky extends Toon {
 // specular strip on the lit top corner (shiny plastic), an optional side face (side: share of w, sign = which side),
 // and the ink outline.
 // the end of an arm hung from the torso corner (cx ± U, top) and swung by a degrees: the middle of the hand's bottom face
-function armEnd(s, a, cx, top) { const ang = -s * a * D2R, lx = s * U / 2, ly = 2 * U; return [cx + s * U + Math.cos(ang) * lx - Math.sin(ang) * ly, top + Math.sin(ang) * lx + Math.cos(ang) * ly]; }
+function armEnd(s, a, cx, top, d) { const ang = -s * a * D2R, lx = s * d.AW / 2, ly = d.AL; return [cx + s * d.TW / 2 + Math.cos(ang) * lx - Math.sin(ang) * ly, top + Math.sin(ang) * lx + Math.cos(ang) * ly]; }
 // R15 arm joints: shoulder, and the end of the hand (for hand() and reach())
 function r15Arm(s, a, b, cx, ty) {
   const sh = [cx + s * U * .86, ty + U * .22], t1 = -s * a * D2R, t2 = -s * (a + b) * D2R;
