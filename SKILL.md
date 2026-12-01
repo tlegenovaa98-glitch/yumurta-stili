@@ -117,6 +117,16 @@ Measured style targets: `STIL_KITABI.md` (summary) and `analiz/` (seven reports,
    - Loudnorm to -14 LUFS, TP -2.3.
 9. **Final.** `node render.mjs <story>` writes `out/<name>.mp4` (1080×1920, crf 16, AAC 256k).
 
+## Brick-avatar variant (`engine/src/blocky.js`, sample `stories/blok-demo/`)
+
+The same pipeline with R6-style plastic figures instead of egg-heads. Everything above still applies (camera, light, words, CUES); only the cast and the set change.
+- `export const CARD = 'blocky'` in the story (for `faces.mjs`), cast with `new Blocky(look, scene)`: same `place()`, `castFrom()`, `hand()`, `hide()` as `Toon`.
+- Looks: `AVATARS.noob | bacon | admin`, or your own `{ skin, torso, shirt, tie, arms, hands, legs, hair: 'bacon', hairColor, hat: 'crown', eye, line }`. `line` is the outline in design units (7 ≈ 3 px in a full-body shot), ink is `#0b0a0c`.
+- `draw({ expr, look, lookY, gazeX, gazeY, brow, blink, mouth, armL:[deg], armR:[deg], legL, legR, lean, tilt, bob, sweat, lit, shade, rim })`. Arms and legs are rigid blocks: only the first angle counts (deg from straight down, + = away from the body). No held props, no `Arm3D`: put the hand on the object by placing the figure (see the demo's button).
+- Expressions swap on the word: `expr: exprAt(t, [[W('word'), 'angry'], ...])` lands 2 frames early (`lead` 0-3); add the same times to `blinkAt` swaps.
+- World: `brick(w,h,d,color,{x,y,z,studs})`, `blockTree()`, `blockHouse()` (door and windows 5 cm proud), `blockCloud()`, `skyDome()`, `studTex()` for the baseplate, `plasticTex()`. Light: one warm sun `SpotLight` (decay 0, shadows) + a blue `HemisphereLight`, so shadows go blue.
+- In a cloud container set `CHROME_PATH` (e.g. `/opt/pw-browsers/chromium-*/chrome-linux64/chrome`); `--no-sandbox` is added automatically when running as root.
+
 ## Gotchas (all hit while making İs Odası)
 
 - **Lights.** Flat light was the biggest flaw of the early drafts (contrast 0.43-0.47; the flattest reference has 0.57). Cut the hemisphere fill down and let one key do the work. Warm point lights plus a strong blue fill turn cream walls PINK: make the warm light yellower (`#ffcb80`) and the fill weaker, and the lit walls go warm while the shade stays blue.

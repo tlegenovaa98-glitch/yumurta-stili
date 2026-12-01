@@ -24,3 +24,5 @@ export function findChrome() {
   }
   return hit;
 }
+// Chrome refuses to start as root (cloud containers) without --no-sandbox.
+export const ROOT_ARGS = process.getuid?.() === 0 ? ['--no-sandbox'] : [];

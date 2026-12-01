@@ -1,0 +1,269 @@
+// blocky.js — the "brick avatar" variant of the style: R6-proportioned plastic figures on camera-facing cards
+// (same card, shadow caster, place() / castFrom() / hand() as Toon) and a bright toy-brick world.
+// Design space as in toon.js: y from 0 (above the head) to 1000 (the soles), x from the card's centre line.
+//   figure  head 1.2 x 1.15 units (a rounded square), torso 2 x 2, arms 1 x 2, legs 1 x 2   (1 unit = U design units)
+//   line    near-black ink (world ink #0b0a0c, never pure black), look.line design units (7 ≈ 3 px in a full-body shot)
+//   face    a flat decal: big eyes + heavy brows. Swap expr 0-3 frames BEFORE the hit word: exprAt(t, [[time, expr]...])
+import * as THREE from 'three';
+import { Toon } from './toon.js';
+import { shade, rng } from './paint.js';
+
+export const INK = '#0b0a0c';
+const U = 165, SOLE = 1000, LEG = SOLE - 2 * U, TORSO = LEG - 2 * U;      // legs 670..1000, torso 340..670
+const D2R = Math.PI / 180, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+// Ready-made looks. Every colour can be overridden per character.
+export const AVATARS = {
+  noob:  { skin: '#f5cd30', torso: '#0d69ac', arms: '#f5cd30', legs: '#a4bd47', height: 1.75 },
+  bacon: { skin: '#f5cd30', torso: '#1d1c24', shirt: '#e9e6ef', arms: '#1d1c24', hands: '#f5cd30', legs: '#3b4a7a', hair: 'bacon', hairColor: '#7a4422', height: 1.75 },
+  admin: { skin: '#f5cd30', torso: '#17161d', shirt: '#f2f0f6', tie: '#c8202c', arms: '#17161d', hands: '#f5cd30', legs: '#17161d', eye: '#e0102a', hat: 'crown', height: 1.75 },
+};
+
+// Decal faces. eye: 'oval' | 'round' (white eye + pupil) | 'happy' (^ arcs) ; lid: share of the eye cut off from the top,
+// lt: lid tilt (+ = inner end down: angry) ; by/bt: brow height (× head h) and tilt (+ = inner end down) ; mouth kind.
+const EXPR = {
+  neutral:   { eye: 'oval',  lid: 0,   lt: 0,   by: -.25, bt: 0,    mouth: 'smile' },
+  smile:     { eye: 'oval',  lid: 0,   lt: 0,   by: -.28, bt: -.12, mouth: 'big' },
+  smug:      { eye: 'oval',  lid: .45, lt: -.1, by: -.25, bt: -.05, mouth: 'smirk', browUp: 1 },
+  focused:   { eye: 'oval',  lid: .35, lt: .15, by: -.2,  bt: .2,   mouth: 'flat' },
+  angry:     { eye: 'oval',  lid: .42, lt: .38, by: -.18, bt: .45,  mouth: 'teeth' },
+  proud:     { eye: 'happy', by: -.28, bt: -.1, mouth: 'big' },
+  surprised: { eye: 'round', r: 1.25, by: -.36, bt: -.1, mouth: 'o' },
+  worried:   { eye: 'round', r: 1,    by: -.3,  bt: -.4, mouth: 'wavy' },
+  laugh:     { eye: 'happy', by: -.3,  bt: -.12, mouth: 'open' },
+  grin:      { eye: 'oval',  lid: 0,   lt: 0,   by: -.29, bt: -.08, mouth: 'teeth' },
+};
+export const EXPRESSIONS = Object.keys(EXPR);
+
+// expression track pinned to words: keys = [[t, expr], ...] (t = the word's start); the swap lands `lead` frames early
+export function exprAt(t, keys, lead = 2, fps = 30) {
+  let e = keys[0][1]; for (const [k, x] of keys) if (t >= k - lead / fps) e = x; return e;
+}
+
+export class Blocky extends Toon {
+  constructor(look, scene) { super({ cw: 1400, ...look }, scene); this.blocky = true; }
+  shoulder(side) { return this.toWorld(side * U * 1.5, TORSO + U * .3); }
+  // p: same keys as Toon.draw where they make sense — mouth, blink, expr, look, lookY, gazeX, gazeY, brow, lean, bob, tilt,
+  //    armL/armR ([deg from straight down, + = away from the body]), legL/legR (deg), lit, shade, rim, sweat, flip
+  draw(p = {}) {
+    const key = JSON.stringify(p, (k, v) => typeof v === 'number' ? Math.round(v * 40) / 40 : v);
+    if (key === this.key) return; this.key = key;
+    const g = this.g, L = this.look, R = this.c.width / this.cw, cx = this.cw / 2, lit = p.lit ?? -1;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.c.width, this.c.height); g.setTransform(R, 0, 0, R, 0, 160 * R);
+    g.translate(cx, SOLE); if (p.flip) g.scale(-1, 1); g.rotate((p.lean || 0) * D2R); g.translate(-cx, -SOLE);
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    const turn = clamp(p.look || 0, -1, 1), bob = p.bob || 0, lw = L.line ?? 7;
+    const part = (x, y, w, h, col, r, side = 0) => block(g, x, y, w, h, col, { r, lit, side, lw, dark: p.shade, rim: p.rim });
+    // legs (each swings from the hip)
+    for (const s of [-1, 1]) {
+      g.save(); g.translate(cx + s * U / 2, LEG); g.rotate(-s * (p[s < 0 ? 'legL' : 'legR'] || 0) * D2R);
+      part(-U / 2 + s * 1, 0, U - 2, 2 * U - 2, L.legs, 10); g.restore();
+    }
+    // torso (+ a side face when the figure turns)
+    const ty = TORSO + bob;
+    part(cx - U, ty, 2 * U, 2 * U, L.torso, 14, -turn * .16);
+    if (L.shirt) {                                              // an open jacket: a shirt strip, maybe a tie
+      g.save(); g.beginPath(); g.moveTo(cx - U * .36, ty + 4); g.lineTo(cx + U * .36, ty + 4); g.lineTo(cx + U * .22, ty + 2 * U - 4); g.lineTo(cx - U * .22, ty + 2 * U - 4); g.closePath();
+      g.fillStyle = L.shirt; g.fill(); g.strokeStyle = INK; g.lineWidth = lw * .6; g.stroke();
+      if (L.tie) { g.beginPath(); g.moveTo(cx - 18, ty + 6); g.lineTo(cx + 18, ty + 6); g.lineTo(cx + 26, ty + U * 1.1); g.lineTo(cx, ty + U * 1.35); g.lineTo(cx - 26, ty + U * 1.1); g.closePath(); g.fillStyle = L.tie; g.fill(); g.stroke(); }
+      g.restore();
+    }
+    // arms: one block each, pivot at the shoulder; the hand end in the skin colour when the sleeves are not skin
+    const hands = {};
+    for (const s of [-1, 1]) {
+      const a = (p[s < 0 ? 'armL' : 'armR'] || [4])[0], px = cx + s * U * 1.5, py = ty + U * .3, ang = -s * a * D2R;
+      g.save(); g.translate(px, py); g.rotate(ang);
+      part(-U / 2, -U * .3, U, 2 * U, L.arms, 12);
+      if (L.hands && L.hands !== L.arms) part(-U / 2, U * 1.3, U, U * .4, L.hands, 10);
+      g.restore();
+      const hy = U * 1.55; hands[s < 0 ? 'L' : 'R'] = [px - Math.sin(ang) * hy, py + Math.cos(ang) * hy];
+    }
+    this.hands = hands; this.shY = ty + U * .3;
+    // head: a rounded square with a side face toward the turn, the decal slid toward the look
+    const hw = U * 1.2, hh = U * 1.15, hx = cx, hy = ty - hh / 2 - 4;
+    g.save(); g.translate(hx, hy); g.rotate((p.tilt || 0) * D2R);
+    part(-hw / 2, -hh / 2, hw, hh, L.skin, 30, -turn * .2);
+    if (L.hair === 'bacon') bacon(g, hw, hh, L.hairColor, turn, lw);
+    if (L.hat === 'crown') crown(g, hw, hh, lw);
+    face(g, hw, hh, p, L, turn, lw);
+    if (p.sweat) { g.globalAlpha = Math.min(1, p.sweat); g.fillStyle = '#8fd0ff'; g.strokeStyle = INK; g.lineWidth = lw * .7;
+      g.beginPath(); g.moveTo(hw * .44, -hh * .36); g.quadraticCurveTo(hw * .6, -hh * .12, hw * .47, -hh * .06); g.quadraticCurveTo(hw * .34, -hh * .12, hw * .44, -hh * .36); g.fill(); g.stroke(); g.globalAlpha = 1; }
+    g.restore();
+    this.tex.needsUpdate = true;
+  }
+}
+
+// One plastic block seen from the front: flat colour, a cool shaded band on the side away from the light, a hard
+// specular strip on the lit top corner (shiny plastic), an optional side face (side: share of w, sign = which side),
+// and the ink outline.
+function block(g, x, y, w, h, col, { r = 10, lit = -1, side = 0, lw = 7, dark, rim } = {}) {
+  const sw = Math.abs(side) * w, sx = side < 0 ? x - sw : x + w;
+  const cool = dark ? mix(shade(col, .74), dark, .25) : mix(shade(col, .72), '#3c3f9a', .16);   // shadows keep the hue and go cooler
+  if (sw > 2) {                                                // the side of the block: darker, a little shorter (perspective)
+    g.beginPath(); g.moveTo(side < 0 ? x : x + w, y); g.lineTo(side < 0 ? sx : sx + sw, y + h * .05); g.lineTo(side < 0 ? sx : sx + sw, y + h * .95); g.lineTo(side < 0 ? x : x + w, y + h); g.closePath();
+    g.fillStyle = cool; g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
+  }
+  const path = () => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+  path(); g.fillStyle = col; g.fill();
+  g.save(); path(); g.clip();
+  const gr = g.createLinearGradient(lit < 0 ? x : x + w, y, lit < 0 ? x + w : x, y + h * .6);
+  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.7, 'rgba(255,255,255,0)'); gr.addColorStop(.71, hexA(cool, .45)); gr.addColorStop(1, hexA(cool, .7));   // a hard cel edge, then a cool shade
+  g.fillStyle = gr; g.fillRect(x, y, w, h);
+  g.fillStyle = 'rgba(255,255,255,.32)';                       // plastic shine: a hard strip near the lit top edge
+  g.beginPath(); g.roundRect(lit < 0 ? x + w * .1 : x + w * .45, y + h * .06, w * .45, Math.min(h * .07, 16), 8); g.fill();
+  if (rim && rim.a) { const gr2 = g.createLinearGradient(lit < 0 ? x : x + w, 0, lit < 0 ? x + w * .4 : x + w * .6, 0); gr2.addColorStop(0, rim.color); gr2.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = rim.a; g.fillStyle = gr2; g.fillRect(x, y, w, h); g.globalAlpha = 1; }
+  g.restore();
+  path(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
+}
+function mix(a, b, k) { return '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString(); }
+function hexA(hex, a) { const c = new THREE.Color(hex); return `rgba(${c.r * 255 | 0},${c.g * 255 | 0},${c.b * 255 | 0},${a})`; }
+
+function face(g, w, h, f, L, turn, lw) {
+  const E = EXPR[f.expr] || EXPR.neutral, tv = clamp(f.lookY || 0, -1, 1);
+  const fx = turn * w * .12, fy = tv * h * .06 + h * .02;
+  const gx = (f.gazeX ?? turn) * w * .025, gy = (f.gazeY ?? tv) * w * .02;
+  const bk = f.blink || 0, shut = bk > .75, half = bk > .25 && !shut, eyeC = L.eye || INK;
+  const ey = fy - h * .06;
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const s of [-1, 1]) {
+    const far = Math.max(0, s * turn), q = 1 - .25 * far, x = fx + s * w * .2 * (1 - .15 * far);
+    // brow: a heavy bar, tilted per expression (the eyebrows carry the emotion)
+    const up = E.browUp && s === (turn < 0 ? -1 : 1) ? 1 : 0, bt = E.bt * (up ? -.6 : 1);
+    const by = fy + h * (E.by - .07 * up) - (f.brow || 0) * h * .05, bl = w * .13 * q;
+    g.strokeStyle = INK; g.lineWidth = w * .065;
+    g.beginPath(); g.moveTo(x - s * bl, by + bt * bl); g.lineTo(x + s * bl, by - bt * bl * .4); g.stroke();
+    // eye
+    const rx = w * .075 * q, ry = w * .115;
+    if (shut) { g.lineWidth = w * .04; g.beginPath(); g.moveTo(x - rx, ey + ry * .2); g.quadraticCurveTo(x, ey + ry * .5, x + rx, ey + ry * .2); g.stroke(); continue; }
+    if (E.eye === 'happy') { g.lineWidth = w * .05; g.beginPath(); g.moveTo(x - rx * 1.1, ey + ry * .3); g.quadraticCurveTo(x, ey - ry * .9, x + rx * 1.1, ey + ry * .3); g.stroke(); continue; }
+    if (E.eye === 'round') {
+      const r = w * .1 * E.r * q;
+      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(x, ey, r, r * 1.1, 0, 0, 6.29); g.fill(); g.lineWidth = w * .03; g.stroke();
+      g.fillStyle = eyeC; g.beginPath(); g.arc(x + gx * 1.5, ey + gy * 1.5, r * .38, 0, 6.29); g.fill();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x + gx * 1.5 - r * .12, ey + gy * 1.5 - r * .14, r * .12, 0, 6.29); g.fill();
+      continue;
+    }
+    const lid = clamp((E.lid || 0) + (half ? .5 : 0) + (f.lid || 0), 0, .9), lt = E.lt || 0;
+    g.save();
+    if (lid > 0) {                                               // clip away the top of the eye along a tilted lid line
+      const y0 = ey - ry + 2 * ry * lid;
+      g.beginPath(); g.moveTo(x - s * rx * 1.6, y0 + lt * rx * 1.6); g.lineTo(x + s * rx * 1.6, y0 - lt * rx * 1.6); g.lineTo(x + s * rx * 1.6, ey + ry * 2); g.lineTo(x - s * rx * 1.6, ey + ry * 2); g.closePath(); g.clip();
+    }
+    g.fillStyle = eyeC; g.beginPath(); g.ellipse(x + gx, ey + gy, rx, ry, 0, 0, 6.29); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(x + gx - rx * .3, ey + gy - ry * .38, rx * .3, ry * .22, 0, 0, 6.29); g.fill();   // the glint
+    g.restore();
+    if (lid > 0) { const y0 = ey - ry + 2 * ry * lid; g.strokeStyle = INK; g.lineWidth = w * .035; g.beginPath(); g.moveTo(x - s * rx * 1.15, y0 + lt * rx * 1.15); g.lineTo(x + s * rx * 1.15, y0 - lt * rx * 1.15); g.stroke(); }
+  }
+  // mouth
+  const mx = fx + turn * w * .03, my = fy + h * .2, m = clamp(f.mouth || 0, 0, 1), sg = turn < 0 ? -1 : 1, mw = w * .16;
+  g.strokeStyle = INK; g.lineWidth = w * .035; g.fillStyle = '#2a0c14';
+  const k = E.mouth;
+  if (m > .08 || k === 'o' || k === 'open') {
+    const o = k === 'o' ? Math.max(.7, m) : k === 'open' ? Math.max(.8, m) : m, ow = k === 'open' ? mw : w * (.06 + o * .04);
+    g.beginPath();
+    if (k === 'open' || k === 'big') { g.moveTo(mx - ow, my - w * .02); g.lineTo(mx + ow, my - w * .02); g.quadraticCurveTo(mx + ow, my + w * .14 * o, mx, my + w * .14 * o); g.quadraticCurveTo(mx - ow, my + w * .14 * o, mx - ow, my - w * .02); }
+    else g.ellipse(mx, my + w * .02, ow, w * (.025 + o * .06), 0, 0, 6.29);
+    g.fill(); g.stroke();
+    g.save(); g.clip(); g.fillStyle = '#e0505e'; g.beginPath(); g.ellipse(mx, my + w * .12 * o, w * .07, w * .04, 0, 0, 6.29); g.fill(); g.restore();
+  } else if (k === 'teeth') {
+    g.beginPath(); g.roundRect(mx - mw, my - w * .04, mw * 2, w * .1, w * .03); g.fillStyle = '#ffffff'; g.fill(); g.stroke();
+    g.lineWidth = w * .018; g.beginPath(); g.moveTo(mx - mw, my + w * .01); g.lineTo(mx + mw, my + w * .01);
+    for (let i = -2; i <= 2; i++) { g.moveTo(mx + i * mw * .38, my - w * .04); g.lineTo(mx + i * mw * .38, my + w * .06); } g.stroke();
+  } else {
+    g.beginPath();
+    if (k === 'big') { g.moveTo(mx - mw, my - w * .02); g.quadraticCurveTo(mx, my + w * .16, mx + mw, my - w * .02); g.closePath(); g.fill(); g.stroke(); return; }
+    if (k === 'smile') { g.moveTo(mx - mw * .7, my - w * .01); g.quadraticCurveTo(mx, my + w * .08, mx + mw * .7, my - w * .01); }
+    else if (k === 'smirk') { g.moveTo(mx - sg * mw * .5, my + w * .02); g.quadraticCurveTo(mx + sg * mw * .3, my + w * .05, mx + sg * mw * .75, my - w * .04); }
+    else if (k === 'wavy') { g.moveTo(mx - mw * .6, my); g.quadraticCurveTo(mx - mw * .3, my - w * .04, mx, my); g.quadraticCurveTo(mx + mw * .3, my + w * .04, mx + mw * .6, my); }
+    else g.moveTo(mx - mw * .5, my + w * .01), g.lineTo(mx + mw * .5, my + w * .01);
+    g.stroke();
+  }
+}
+
+// messy brown hair: a spiky cap and a fringe swept to one side (kept above the brows)
+function bacon(g, w, h, col = '#7a4422', turn, lw) {
+  const R = rng(5), top = -h * .5, sgn = turn < 0 ? -1 : 1;
+  g.beginPath(); g.moveTo(-w * .62, -h * .05);
+  for (let i = 0; i <= 12; i++) { const u = i / 12, x = -w * .62 + u * w * 1.24, sp = i % 2 ? 0 : h * (.16 + R() * .14); g.lineTo(x + (i % 2 ? 0 : sgn * 10), top - sp - (i % 2 ? h * .02 : 0)); }
+  g.lineTo(w * .62, -h * .05); g.lineTo(w * .5, -h * .28);
+  g.quadraticCurveTo(sgn * w * .1, -h * .2, -sgn * w * .2, -h * .38);     // the fringe line, high on the forehead
+  g.lineTo(-w * .5, -h * .3); g.closePath();
+  g.fillStyle = col; g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
+  g.strokeStyle = shade(col, .62); g.lineWidth = lw * .6;
+  for (const x of [-.3, -.05, .2, .4]) { g.beginPath(); g.moveTo(w * x, top - h * .05); g.quadraticCurveTo(w * (x + .06 * sgn), top + h * .06, w * (x + .1 * sgn), -h * .3); g.stroke(); }
+}
+function crown(g, w, h, lw) {
+  const y = -h * .5, cw = w * .72;
+  g.beginPath(); g.moveTo(-cw / 2, y + 8);
+  for (let i = 0; i <= 4; i++) { const x = -cw / 2 + i * cw / 4; g.lineTo(x, y - h * (i % 2 ? .22 : .42)); if (i < 4) g.lineTo(x + cw / 8, y - h * .14); }
+  g.lineTo(cw / 2, y + 8); g.closePath();
+  g.fillStyle = '#f4c430'; g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
+  g.fillStyle = '#ffe58a'; g.fillRect(-cw / 2 + 6, y - h * .1, cw - 12, 10);
+  for (const [x, c] of [[-.3, '#e0102a'], [0, '#2f7fff'], [.3, '#e0102a']]) { g.fillStyle = c; g.beginPath(); g.arc(x * cw, y - h * .06, 13, 0, 6.29); g.fill(); g.lineWidth = lw * .6; g.stroke(); }
+}
+
+// ------------------------------------------------------------------ the brick world
+function canvas(s) { const c = document.createElement('canvas'); c.width = c.height = s; return [c, c.getContext('2d')]; }
+function tex(c, rep) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.anisotropy = 8; return t; }
+
+// Smooth plastic: flat colour, a faint lit bevel and a thin dark-tint seam at the edge of every tile (lighter than ink).
+export function plasticTex({ base = '#a4bd47', rep = [1, 1], seed = 1 } = {}) {
+  const [c, g] = canvas(256), R = rng(seed); g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 60; i++) { g.fillStyle = shade(base, .97 + R() * .06); g.globalAlpha = .5; g.fillRect(R() * 256, R() * 256, 30 + R() * 50, 20 + R() * 30); }
+  g.globalAlpha = .55; g.fillStyle = shade(base, 1.12); g.fillRect(4, 4, 248, 6); g.fillRect(4, 4, 6, 248);
+  g.fillStyle = shade(base, .82); g.fillRect(4, 246, 248, 6); g.fillRect(246, 4, 6, 248);
+  g.globalAlpha = .9; g.strokeStyle = shade(base, .55); g.lineWidth = 3; g.strokeRect(1.5, 1.5, 253, 253);
+  g.globalAlpha = 1; return tex(c, rep);
+}
+// The studded baseplate: one stud per repeat (rep = metres / stud size). Each stud: a lit rim, a shaded rim, a thin seam.
+export function studTex({ base = '#4fa83a', rep = [1, 1] } = {}) {
+  const [c, g] = canvas(128); g.fillStyle = base; g.fillRect(0, 0, 128, 128);
+  g.fillStyle = shade(base, .8); g.beginPath(); g.arc(68, 70, 38, 0, 6.29); g.fill();          // the stud's shadow, down-right
+  g.fillStyle = shade(base, 1.14); g.beginPath(); g.arc(64, 64, 38, 0, 6.29); g.fill();
+  g.fillStyle = base; g.beginPath(); g.arc(66, 66, 30, 0, 6.29); g.fill();
+  g.strokeStyle = shade(base, .52); g.lineWidth = 3; g.beginPath(); g.arc(64, 64, 38, 0, 6.29); g.stroke();
+  g.strokeStyle = shade(base, .78); g.lineWidth = 2; g.strokeRect(1, 1, 126, 126);
+  return tex(c, rep);
+}
+const mat = (base, rep, seed) => new THREE.MeshLambertMaterial({ map: plasticTex({ base, rep, seed }) });
+
+// A box of plastic, sitting on y = 0 at (x, z). studs: a studded top face.
+export function brick(w, h, d, color, { x = 0, y = 0, z = 0, studs = false, seed = 1 } = {}) {
+  const side = mat(color, [Math.max(1, w / 2), Math.max(1, h / 2)], seed), top = studs ? new THREE.MeshLambertMaterial({ map: studTex({ base: color, rep: [w / .5, d / .5] }) }) : mat(color, [Math.max(1, w / 2), Math.max(1, d / 2)], seed);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [side, side, top, side, side, side]);
+  m.position.set(x, y + h / 2, z); m.castShadow = m.receiveShadow = true; return m;
+}
+// A square tree: a brown trunk and two or three green cubes.
+export function blockTree({ s = 1, seed = 1, leaves = '#3f9e3a', trunk = '#7a4a26' } = {}) {
+  const g = new THREE.Group(), R = rng(seed);
+  g.add(brick(.5 * s, 1.6 * s, .5 * s, trunk, { seed }));
+  const lv = shade(leaves, .9 + R() * .2);
+  g.add(brick(2.2 * s, 1.6 * s, 2.2 * s, lv, { y: 1.4 * s, seed }));
+  g.add(brick(1.4 * s, 1.0 * s, 1.4 * s, shade(lv, 1.08), { y: 2.9 * s, x: (R() - .5) * .3 * s, seed: seed + 1 }));
+  return g;
+}
+// A block house: walls, a stepped roof, a door and windows that stand 5 cm PROUD of the wall (no two faces in one plane).
+export function blockHouse({ w = 6, d = 5, h = 3.2, wall = '#f2e6c8', roof = '#d0413a', door = '#8a4f2a', glass = '#8fd3ff', trim = '#ffffff', seed = 3 } = {}) {
+  const g = new THREE.Group();
+  g.add(brick(w, h, d, wall, { seed }));
+  for (let i = 0; i < 3; i++) g.add(brick(w + .4 - i * w * .3, .5, d + .4 - i * d * .3, shade(roof, 1 - i * .06), { y: h + i * .5, seed: seed + i }));
+  const front = (bw, bh, by, bx, col, depth = .12) => { const m = brick(bw, bh, depth, col, { x: bx, y: by, z: d / 2 + depth / 2 + .05 }); g.add(m); return m; };
+  front(1.1, 2.0, 0, 0, door, .14);
+  for (const sx of [-1, 1]) { front(1.3, 1.1, 1.4, sx * w * .3, trim, .1); front(1.06, .86, 1.52, sx * w * .3, glass, .16); }
+  return g;
+}
+// A painted sky (unlit): deep blue at the top, pale at the horizon. top / horizon are DISPLAY colours (D() applied inside).
+export function skyDome({ top = '#3d8ff0', horizon = '#cfeaff', r = 180 } = {}) {
+  const [c, g] = canvas(512), D = hex => { const n = new THREE.Color(hex); return `rgb(${Math.round(255 * n.r ** (1 / 2.2))},${Math.round(255 * n.g ** (1 / 2.2))},${Math.round(255 * n.b ** (1 / 2.2))})`; };
+  const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, D(top)); gr.addColorStop(.5, D(horizon)); gr.addColorStop(1, D(horizon));
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: false }));
+  m.renderOrder = -10; return m;
+}
+// A block cloud: three flat white boxes.
+export function blockCloud({ s = 1, seed = 1 } = {}) {
+  const g = new THREE.Group(), R = rng(seed), m = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#8fa8d8', emissiveIntensity: .35 });
+  for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry((3 + R() * 3) * s, (1 + R()) * s, (2.5 + R() * 2) * s), m); b.position.set((i - 1) * 2.6 * s, R() * .6 * s, (R() - .5) * s); g.add(b); }
+  return g;
+}

@@ -257,12 +257,12 @@ export class Toon {
   // look: { headW, headH, body:'coat'|'robe'|'sit', bodyW, cloth, clothDark, trim, sash, pattern, apron, buttons, collar,
   //         hat, hatColor, beard, beardLen, mustache, hair, height }
   constructor(look, scene) {
-    this.look = look;
-    this.c = document.createElement('canvas'); this.c.width = CW * RES; this.c.height = CH * RES; this.g = this.c.getContext('2d');
+    this.look = look; this.cw = look.cw || CW;                // look.cw: a wider card (blocky figures swing long arms)
+    this.c = document.createElement('canvas'); this.c.width = this.cw * RES; this.c.height = CH * RES; this.g = this.c.getContext('2d');
     this.tex = new THREE.CanvasTexture(this.c); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 8;
     const H = look.height || 1.72, px = H / (SOLE - 84);
     this.px = px;
-    const geo = new THREE.PlaneGeometry(CW * px, CH * px); geo.translate(0, (CH / 2 - (CH - SOLE - TOP)) * px, 0);
+    const geo = new THREE.PlaneGeometry(this.cw * px, CH * px); geo.translate(0, (CH / 2 - (CH - SOLE - TOP)) * px, 0);
     this.mat = new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, depthWrite: true, alphaTest: .02, side: THREE.DoubleSide });
     this.mesh = new THREE.Mesh(geo, this.mat); this.mesh.layers.set(1);
     // a soft contact shadow under the feet (the real cast shadow comes from the caster below)
@@ -308,7 +308,7 @@ export class Toon {
     return new THREE.Vector3(m.x + Math.cos(ry) * lx + Math.sin(ry) * fwd, m.y + ly * Math.cos(pt), m.z - Math.sin(ry) * lx + Math.cos(ry) * fwd);
   }
   shoulder(side) { return this.toWorld(side * (this.look.bodyW || 184) * .36, this.shY ?? 356); }
-  hand(side, dx = 0, dy = 0) { const h = this.hands && this.hands[side < 0 ? 'L' : 'R']; return h ? this.toWorld(h[0] - CW / 2 + dx, h[1] + dy) : null; }
+  hand(side, dx = 0, dy = 0) { const h = this.hands && this.hands[side < 0 ? 'L' : 'R']; return h ? this.toWorld(h[0] - this.cw / 2 + dx, h[1] + dy) : null; }
   // p: { mouth, blink, expr, look, lookY, gazeX, gazeY, lid, brow, lean, bob, tilt, armL:[a,b], armR:[a,b], propL, propR, flip,
   //      sweat, soot, laughMarks,
   //      lit (-1 / 1: the side the key light is on), shade (hex of the head's shade), rim: { color, a, w } (lamp light on the lit edge),
