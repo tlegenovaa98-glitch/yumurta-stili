@@ -32,6 +32,8 @@ def kind(t):          # punctuation of the last word that started before this pa
     return 'end' if p[-1:] in '.:?!' else 'comma' if p[-1:] in ',;' else 'mid'
 
 TARGET = {'lead': .03, 'end': .22, 'comma': .14, 'mid': .09}
+import os
+if os.environ.get('GAP'): TARGET = {k: min(v, float(os.environ['GAP'])) for k, v in TARGET.items()}   # optional pause cap
 keep, cur, log = [], 0, []
 for a, b in runs:
     dur = (b - a) / SR
@@ -43,6 +45,7 @@ for a, b in runs:
     keep.append((cur, cut_a)); cur = cut_b
     log.append((round(a / SR, 2), round(dur, 2), k, round(tgt, 2)))
 keep.append((cur, len(y)))
+json.dump([[a / SR, b / SR] for a, b in keep], open(dst + '.keep.json', 'w'))   # kept spans of the raw take, to map word times if Whisper cannot run on the result
 
 # join with 8 ms crossfades (all joins sit inside silence, so this only guards against clicks)
 xf = int(.008 * SR); out = y[keep[0][0]:keep[0][1]].copy()

@@ -126,6 +126,16 @@ for c in cues['cues']:
         nb = int(2.2 * SR); tt = np.arange(nb) / SR
         x = sum(np.sin(2 * np.pi * f * tt) * env_ad(nb, .01 + i * .06, .9) for i, f in enumerate([1174.7, 1480, 1760, 2349.3])) / 4
         put(sfx, t0, x, .22)
+    elif ty == 'rumble':                         # a heavy train: low rumble with a rail clatter
+        tt = np.arange(n) / SR; x = band(noise(d), 30, 160) * (.75 + .25 * np.sin(2 * np.pi * 7 * tt)) + band(noise(d), 400, 1500) * .1 * (np.sin(2 * np.pi * 9.5 * tt) > .6)
+        put(sfx, t0, x * np.minimum(1, np.minimum(tt / 1.0, (d - tt) / 1.0)), .3)
+    elif ty == 'screech':                        # brakes: a wavering metal whine over grinding noise
+        tt = np.arange(n) / SR; f = 2300 + 500 * np.sin(2 * np.pi * 6 * tt)
+        x = (np.sin(2 * np.pi * np.cumsum(f) / SR) * .35 + band(noise(d), 2500, 7000) * .6) * np.minimum(1, np.minimum(tt / .15, (d - tt) / .6)); put(sfx, t0, x, .4)
+    elif ty == 'shot':                           # a rifle bang; with ping=1 a bullet glancing off metal
+        nb = int(.5 * SR); tt = np.arange(nb) / SR; x = band(noise(.5), 200, 5000)[:nb] * env_ad(nb, .0005, .04)
+        if c.get('ping'): x += (np.sin(2 * np.pi * 2900 * tt) + .6 * np.sin(2 * np.pi * 3900 * tt)) * env_ad(nb, .0005, .12) * .4
+        put(sfx, t0, x, .5)
     elif ty == 'lamps':
         x = band(noise(d), 80, 600) * .25
         for _ in range(int(d * 3)):
